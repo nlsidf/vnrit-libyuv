@@ -1,0 +1,50 @@
+[package]
+edition = "2024"
+rust-version = "1.88"
+name = "vnrit-libyuv"
+version = "0.1.0"
+build = "build.rs"
+include = [
+    "/LICENSE",
+    "/README.md",
+    "/THIRD_PARTY_LICENSES",
+    "/build.rs",
+    "/src/**",
+]
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Rust bindings for Google's libyuv — fork with Android/cmake fixes"
+homepage = "https://gitee.com/nlsidf/vnrit-libyuv"
+readme = "README.md"
+license = "Apache-2.0"
+repository = "https://gitee.com/nlsidf/vnrit-libyuv"
+
+[package.metadata.external-dependencies.libyuv]
+git = "https://gitee.com/nlsidf/libyuv"
+version = "d23308a2a7442be8e559b1b471862fd7588d6a57"
+
+[package.metadata.external-dependencies.libjpeg-turbo]
+git = "https://gitee.com/mirrors/libjpeg-turbo"
+version = "e1dbfa7be7b7e54922020051dc77781e92739700"
+
+[features]
+default = ["source-build"]
+source-build = []
+
+[lib]
+name = "vnrit_libyuv"
+path = "src/lib.rs"
+
+[dependencies]
+
+[build-dependencies.bindgen]
+version = "0.72"
+
+[build-dependencies.cmake]
+version = "0.1"
+
+[build-dependencies.shiguredo_toml]
+version = "2026.2"
