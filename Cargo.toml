@@ -2,7 +2,7 @@
 edition = "2024"
 rust-version = "1.88"
 name = "vnrit-libyuv"
-version = "0.1.0"
+version = "0.1.1"
 build = "build.rs"
 include = [
     "/LICENSE",

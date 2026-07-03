@@ -1,4 +1,3 @@
-//! スケーリング関数
 #![allow(clippy::too_many_arguments)]
 
 use std::ffi::c_int;
@@ -10,11 +9,7 @@ use crate::{
     require_c_int, sys,
 };
 
-// ---------------------------------------------------------------------------
-// I420 / I422 / I444 8bit スケーリング
-// ---------------------------------------------------------------------------
 
-/// I420 形式の YUV データをリサイズする
 pub fn i420_scale(
     src: &I420Image<'_>,
     src_size: ImageSize,
@@ -50,7 +45,6 @@ pub fn i420_scale(
     Error::check(result, "I420Scale")
 }
 
-/// I422 形式の YUV データをリサイズする
 pub fn i422_scale(
     src: &I422Image<'_>,
     src_size: ImageSize,
@@ -86,7 +80,6 @@ pub fn i422_scale(
     Error::check(result, "I422Scale")
 }
 
-/// I444 形式の YUV データをリサイズする
 pub fn i444_scale(
     src: &I444Image<'_>,
     src_size: ImageSize,
@@ -122,11 +115,7 @@ pub fn i444_scale(
     Error::check(result, "I444Scale")
 }
 
-// ---------------------------------------------------------------------------
-// 高ビット深度スケーリング（12bit / 16bit）
-// ---------------------------------------------------------------------------
 
-/// I420 形式の 12bit YUV データをリサイズする
 pub fn i420_scale_12(
     src: &I012Image<'_>,
     src_size: ImageSize,
@@ -162,7 +151,6 @@ pub fn i420_scale_12(
     Error::check(result, "I420Scale_12")
 }
 
-/// I420 形式の 16bit YUV データをリサイズする
 pub fn i420_scale_16(
     src: &I012Image<'_>,
     src_size: ImageSize,
@@ -198,7 +186,6 @@ pub fn i420_scale_16(
     Error::check(result, "I420Scale_16")
 }
 
-/// I422 形式の 12bit YUV データをリサイズする
 pub fn i422_scale_12(
     src: &I212Image<'_>,
     src_size: ImageSize,
@@ -234,7 +221,6 @@ pub fn i422_scale_12(
     Error::check(result, "I422Scale_12")
 }
 
-/// I422 形式の 16bit YUV データをリサイズする
 pub fn i422_scale_16(
     src: &I212Image<'_>,
     src_size: ImageSize,
@@ -270,7 +256,6 @@ pub fn i422_scale_16(
     Error::check(result, "I422Scale_16")
 }
 
-/// I444 形式の 12bit YUV データをリサイズする
 pub fn i444_scale_12(
     src: &I412Image<'_>,
     src_size: ImageSize,
@@ -306,7 +291,6 @@ pub fn i444_scale_12(
     Error::check(result, "I444Scale_12")
 }
 
-/// I444 形式の 16bit YUV データをリサイズする
 pub fn i444_scale_16(
     src: &I412Image<'_>,
     src_size: ImageSize,
@@ -342,11 +326,7 @@ pub fn i444_scale_16(
     Error::check(result, "I444Scale_16")
 }
 
-// ---------------------------------------------------------------------------
-// プレーンスケーリング（8bit / 12bit / 16bit）
-// ---------------------------------------------------------------------------
 
-/// 単一プレーンのスケーリング
 pub fn scale_plane(
     src: &[u8],
     src_stride: usize,
@@ -356,7 +336,6 @@ pub fn scale_plane(
     dst_size: ImageSize,
     filtering: FilterMode,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "ScalePlane",
@@ -387,7 +366,6 @@ pub fn scale_plane(
         "ScalePlane",
         "destination stride exceeds c_int range",
     )?;
-    // stride >= width チェック
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -402,7 +380,6 @@ pub fn scale_plane(
             "destination stride smaller than width",
         ));
     }
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -447,7 +424,6 @@ pub fn scale_plane(
     Error::check(result, "ScalePlane")
 }
 
-/// 単一プレーンの 12bit スケーリング
 pub fn scale_plane_12(
     src: &[u16],
     src_stride: usize,
@@ -457,7 +433,6 @@ pub fn scale_plane_12(
     dst_size: ImageSize,
     filtering: FilterMode,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "ScalePlane_12",
@@ -488,7 +463,6 @@ pub fn scale_plane_12(
         "ScalePlane_12",
         "destination stride exceeds c_int range",
     )?;
-    // stride >= width チェック（stride は要素数、width はピクセル数）
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -503,7 +477,6 @@ pub fn scale_plane_12(
             "destination stride smaller than width",
         ));
     }
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -548,7 +521,6 @@ pub fn scale_plane_12(
     Error::check(result, "ScalePlane_12")
 }
 
-/// 単一プレーンの 16bit スケーリング
 pub fn scale_plane_16(
     src: &[u16],
     src_stride: usize,
@@ -558,7 +530,6 @@ pub fn scale_plane_16(
     dst_size: ImageSize,
     filtering: FilterMode,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "ScalePlane_16",
@@ -589,7 +560,6 @@ pub fn scale_plane_16(
         "ScalePlane_16",
         "destination stride exceeds c_int range",
     )?;
-    // stride >= width チェック（stride は要素数、width はピクセル数）
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -604,7 +574,6 @@ pub fn scale_plane_16(
             "destination stride smaller than width",
         ));
     }
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -649,11 +618,7 @@ pub fn scale_plane_16(
     Error::check(result, "ScalePlane_16")
 }
 
-// ---------------------------------------------------------------------------
-// NV12 / NV24 スケーリング
-// ---------------------------------------------------------------------------
 
-/// NV12 形式のデータをリサイズする
 pub fn nv12_scale(
     src: &Nv12Image<'_>,
     src_size: ImageSize,
@@ -685,7 +650,6 @@ pub fn nv12_scale(
     Error::check(result, "NV12Scale")
 }
 
-/// NV24 形式のデータをリサイズする
 pub fn nv24_scale(
     src: &Nv24Image<'_>,
     src_size: ImageSize,
@@ -717,11 +681,7 @@ pub fn nv24_scale(
     Error::check(result, "NV24Scale")
 }
 
-// ---------------------------------------------------------------------------
-// UV スケーリング
-// ---------------------------------------------------------------------------
 
-/// インターリーブ UV プレーンのスケーリング
 pub fn uv_scale(
     src_uv: &[u8],
     src_stride_uv: usize,
@@ -731,7 +691,6 @@ pub fn uv_scale(
     dst_size: ImageSize,
     filtering: FilterMode,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "UVScale",
@@ -762,7 +721,6 @@ pub fn uv_scale(
         "UVScale",
         "destination stride exceeds c_int range",
     )?;
-    // stride >= width * 2 チェック（UV インターリーブなので 1 ピクセルあたり 2 バイト）
     let src_min_stride = src_size
         .width
         .checked_mul(2)
@@ -785,7 +743,6 @@ pub fn uv_scale(
             "destination stride smaller than width * 2",
         ));
     }
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride_uv,
         src_size.height,
@@ -826,7 +783,6 @@ pub fn uv_scale(
     Error::check(result, "UVScale")
 }
 
-/// インターリーブ UV プレーンの 16bit スケーリング
 pub fn uv_scale_16(
     src_uv: &[u16],
     src_stride_uv: usize,
@@ -836,7 +792,6 @@ pub fn uv_scale_16(
     dst_size: ImageSize,
     filtering: FilterMode,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "UVScale_16",
@@ -867,7 +822,6 @@ pub fn uv_scale_16(
         "UVScale_16",
         "destination stride exceeds c_int range",
     )?;
-    // stride >= width * 2 チェック（UV インターリーブなので 1 ピクセルあたり 2 要素）
     let src_min_stride = src_size
         .width
         .checked_mul(2)
@@ -890,7 +844,6 @@ pub fn uv_scale_16(
             "destination stride smaller than width * 2",
         ));
     }
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride_uv,
         src_size.height,
@@ -935,11 +888,7 @@ pub fn uv_scale_16(
     Error::check(result, "UVScale_16")
 }
 
-// ---------------------------------------------------------------------------
-// ARGB スケーリング
-// ---------------------------------------------------------------------------
 
-/// ARGB 画像のスケーリング
 pub fn argb_scale(
     src: &ArgbImage<'_>,
     src_size: ImageSize,
@@ -967,7 +916,6 @@ pub fn argb_scale(
     Error::check(result, "ARGBScale")
 }
 
-/// ARGB 画像のクリップ領域付きスケーリング
 pub fn argb_scale_clip(
     src: &ArgbImage<'_>,
     src_size: ImageSize,
@@ -981,7 +929,6 @@ pub fn argb_scale_clip(
 ) -> Result<(), Error> {
     src.validate(src_size, "ARGBScaleClip")?;
     dst.validate(dst_size, "ARGBScaleClip")?;
-    // クリップパラメータの c_int 範囲チェック
     require_c_int(clip_x, "ARGBScaleClip", "clip_x exceeds c_int range")?;
     require_c_int(clip_y, "ARGBScaleClip", "clip_y exceeds c_int range")?;
     require_c_int(
@@ -994,7 +941,6 @@ pub fn argb_scale_clip(
         "ARGBScaleClip",
         "clip_height exceeds c_int range",
     )?;
-    // クリップ矩形が出力画像の境界内に収まることを検証する
     if clip_x
         .checked_add(clip_width)
         .is_none_or(|right| right > dst_size.width)

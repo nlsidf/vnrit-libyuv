@@ -1,4 +1,3 @@
-//! フォーマット変換関数
 #![allow(clippy::too_many_arguments)]
 
 use std::ffi::c_int;
@@ -19,11 +18,7 @@ use crate::{
     Yuy2ImageMut, require_c_int, sys,
 };
 
-// ============================================================
-// I420 <-> ARGB
-// ============================================================
 
-/// I420 から ARGB への変換
 pub fn i420_to_argb(
     src: &I420Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -50,7 +45,6 @@ pub fn i420_to_argb(
     Error::check(result, "I420ToARGB")
 }
 
-/// ARGB から I420 への変換
 pub fn argb_to_i420(
     src: &ArgbImage<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -77,11 +71,7 @@ pub fn argb_to_i420(
     Error::check(result, "ARGBToI420")
 }
 
-// ============================================================
-// I420 <-> ABGR
-// ============================================================
 
-/// I420 から ABGR への変換
 pub fn i420_to_abgr(
     src: &I420Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -108,7 +98,6 @@ pub fn i420_to_abgr(
     Error::check(result, "I420ToABGR")
 }
 
-/// ABGR から I420 への変換
 pub fn abgr_to_i420(
     src: &AbgrImage<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -135,11 +124,7 @@ pub fn abgr_to_i420(
     Error::check(result, "ABGRToI420")
 }
 
-// ============================================================
-// I420 <-> RGB24
-// ============================================================
 
-/// RGB24 から I420 への変換
 pub fn rgb24_to_i420(
     src: &Rgb24Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -166,7 +151,6 @@ pub fn rgb24_to_i420(
     Error::check(result, "RGB24ToI420")
 }
 
-/// I420 から RGB24 への変換
 pub fn i420_to_rgb24(
     src: &I420Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -193,11 +177,7 @@ pub fn i420_to_rgb24(
     Error::check(result, "I420ToRGB24")
 }
 
-// ============================================================
-// I420 <-> NV12
-// ============================================================
 
-/// NV12 から I420 への変換
 pub fn nv12_to_i420(
     src: &Nv12Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -226,7 +206,6 @@ pub fn nv12_to_i420(
     Error::check(result, "NV12ToI420")
 }
 
-/// I420 から NV12 への変換
 pub fn i420_to_nv12(
     src: &I420Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -255,11 +234,7 @@ pub fn i420_to_nv12(
     Error::check(result, "I420ToNV12")
 }
 
-// ============================================================
-// I420 <-> NV21
-// ============================================================
 
-/// NV21 から I420 への変換
 pub fn nv21_to_i420(
     src: &Nv21Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -288,7 +263,6 @@ pub fn nv21_to_i420(
     Error::check(result, "NV21ToI420")
 }
 
-/// I420 から NV21 への変換
 pub fn i420_to_nv21(
     src: &I420Image<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -317,11 +291,7 @@ pub fn i420_to_nv21(
     Error::check(result, "I420ToNV21")
 }
 
-// ============================================================
-// I420 <-> I422
-// ============================================================
 
-/// I422 から I420 への変換
 pub fn i422_to_i420(
     src: &I422Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -352,7 +322,6 @@ pub fn i422_to_i420(
     Error::check(result, "I422ToI420")
 }
 
-/// I420 から I422 への変換
 pub fn i420_to_i422(
     src: &I420Image<'_>,
     dst: &mut I422ImageMut<'_>,
@@ -383,11 +352,7 @@ pub fn i420_to_i422(
     Error::check(result, "I420ToI422")
 }
 
-// ============================================================
-// I420 <-> I444
-// ============================================================
 
-/// I444 から I420 への変換
 pub fn i444_to_i420(
     src: &I444Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -418,7 +383,6 @@ pub fn i444_to_i420(
     Error::check(result, "I444ToI420")
 }
 
-/// I420 から I444 への変換
 pub fn i420_to_i444(
     src: &I420Image<'_>,
     dst: &mut I444ImageMut<'_>,
@@ -449,11 +413,7 @@ pub fn i420_to_i444(
     Error::check(result, "I420ToI444")
 }
 
-// ============================================================
-// I422 <-> I444
-// ============================================================
 
-/// I422 から I444 への変換
 pub fn i422_to_i444(
     src: &I422Image<'_>,
     dst: &mut I444ImageMut<'_>,
@@ -484,11 +444,7 @@ pub fn i422_to_i444(
     Error::check(result, "I422ToI444")
 }
 
-// ============================================================
-// NV12/NV21 <-> ARGB
-// ============================================================
 
-/// NV12 から ARGB への変換
 pub fn nv12_to_argb(
     src: &Nv12Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -513,7 +469,6 @@ pub fn nv12_to_argb(
     Error::check(result, "NV12ToARGB")
 }
 
-/// NV21 から ARGB への変換
 pub fn nv21_to_argb(
     src: &Nv21Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -538,7 +493,6 @@ pub fn nv21_to_argb(
     Error::check(result, "NV21ToARGB")
 }
 
-/// NV12 から ABGR への変換
 pub fn nv12_to_abgr(
     src: &Nv12Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -563,7 +517,6 @@ pub fn nv12_to_abgr(
     Error::check(result, "NV12ToABGR")
 }
 
-/// NV21 から ABGR への変換
 pub fn nv21_to_abgr(
     src: &Nv21Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -588,11 +541,7 @@ pub fn nv21_to_abgr(
     Error::check(result, "NV21ToABGR")
 }
 
-// ============================================================
-// ARGB <-> NV12/NV21
-// ============================================================
 
-/// ARGB から NV12 への変換
 pub fn argb_to_nv12(
     src: &ArgbImage<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -617,7 +566,6 @@ pub fn argb_to_nv12(
     Error::check(result, "ARGBToNV12")
 }
 
-/// ARGB から NV21 への変換
 pub fn argb_to_nv21(
     src: &ArgbImage<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -642,11 +590,7 @@ pub fn argb_to_nv21(
     Error::check(result, "ARGBToNV21")
 }
 
-// ============================================================
-// NV12 <-> RGB24
-// ============================================================
 
-/// NV12 から RGB24 への変換
 pub fn nv12_to_rgb24(
     src: &Nv12Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -671,7 +615,6 @@ pub fn nv12_to_rgb24(
     Error::check(result, "NV12ToRGB24")
 }
 
-/// NV21 から RGB24 への変換
 pub fn nv21_to_rgb24(
     src: &Nv21Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -696,11 +639,7 @@ pub fn nv21_to_rgb24(
     Error::check(result, "NV21ToRGB24")
 }
 
-// ============================================================
-// I420 コピー
-// ============================================================
 
-/// I420 画像のコピー
 pub fn i420_copy(
     src: &I420Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -731,11 +670,7 @@ pub fn i420_copy(
     Error::check(result, "I420Copy")
 }
 
-// ============================================================
-// ARGB コピー・チャンネル変換
-// ============================================================
 
-/// ARGB 画像のコピー
 pub fn argb_copy(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -758,7 +693,6 @@ pub fn argb_copy(
     Error::check(result, "ARGBCopy")
 }
 
-/// ARGB から ABGR への変換
 pub fn argb_to_abgr(
     src: &ArgbImage<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -781,7 +715,6 @@ pub fn argb_to_abgr(
     Error::check(result, "ARGBToABGR")
 }
 
-/// ABGR から ARGB への変換
 pub fn abgr_to_argb(
     src: &AbgrImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -804,7 +737,6 @@ pub fn abgr_to_argb(
     Error::check(result, "ABGRToARGB")
 }
 
-/// ARGB から RGB24 への変換
 pub fn argb_to_rgb24(
     src: &ArgbImage<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -827,7 +759,6 @@ pub fn argb_to_rgb24(
     Error::check(result, "ARGBToRGB24")
 }
 
-/// RGB24 から ARGB への変換
 pub fn rgb24_to_argb(
     src: &Rgb24Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -850,11 +781,7 @@ pub fn rgb24_to_argb(
     Error::check(result, "RGB24ToARGB")
 }
 
-// ============================================================
-// I444 <-> NV12
-// ============================================================
 
-/// I444 から NV12 への変換
 pub fn i444_to_nv12(
     src: &I444Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -883,7 +810,6 @@ pub fn i444_to_nv12(
     Error::check(result, "I444ToNV12")
 }
 
-/// I444 から NV21 への変換
 pub fn i444_to_nv21(
     src: &I444Image<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -912,11 +838,7 @@ pub fn i444_to_nv21(
     Error::check(result, "I444ToNV21")
 }
 
-// ============================================================
-// I422 <-> NV21
-// ============================================================
 
-/// I422 から NV21 への変換
 pub fn i422_to_nv21(
     src: &I422Image<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -945,11 +867,7 @@ pub fn i422_to_nv21(
     Error::check(result, "I422ToNV21")
 }
 
-// ============================================================
-// I420 <-> ARGB (I422/I444 経由)
-// ============================================================
 
-/// I422 から ARGB への変換
 pub fn i422_to_argb(
     src: &I422Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -976,7 +894,6 @@ pub fn i422_to_argb(
     Error::check(result, "I422ToARGB")
 }
 
-/// I444 から ARGB への変換
 pub fn i444_to_argb(
     src: &I444Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1003,7 +920,6 @@ pub fn i444_to_argb(
     Error::check(result, "I444ToARGB")
 }
 
-/// I422 から ABGR への変換
 pub fn i422_to_abgr(
     src: &I422Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -1030,7 +946,6 @@ pub fn i422_to_abgr(
     Error::check(result, "I422ToABGR")
 }
 
-/// I444 から ABGR への変換
 pub fn i444_to_abgr(
     src: &I444Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -1057,11 +972,7 @@ pub fn i444_to_abgr(
     Error::check(result, "I444ToABGR")
 }
 
-// ============================================================
-// ARGB から YUV への変換
-// ============================================================
 
-/// ARGB から I422 への変換
 pub fn argb_to_i422(
     src: &ArgbImage<'_>,
     dst: &mut I422ImageMut<'_>,
@@ -1088,7 +999,6 @@ pub fn argb_to_i422(
     Error::check(result, "ARGBToI422")
 }
 
-/// ARGB から I444 への変換
 pub fn argb_to_i444(
     src: &ArgbImage<'_>,
     dst: &mut I444ImageMut<'_>,
@@ -1115,11 +1025,7 @@ pub fn argb_to_i444(
     Error::check(result, "ARGBToI444")
 }
 
-// ============================================================
-// I444 <-> RGB24
-// ============================================================
 
-/// I444 から RGB24 への変換
 pub fn i444_to_rgb24(
     src: &I444Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -1146,11 +1052,7 @@ pub fn i444_to_rgb24(
     Error::check(result, "I444ToRGB24")
 }
 
-// ============================================================
-// I422 <-> RGB24
-// ============================================================
 
-/// I422 から RGB24 への変換
 pub fn i422_to_rgb24(
     src: &I422Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -1177,11 +1079,7 @@ pub fn i422_to_rgb24(
     Error::check(result, "I422ToRGB24")
 }
 
-// ============================================================
-// NV12 コピー
-// ============================================================
 
-/// NV12 画像のコピー
 pub fn nv12_copy(
     src: &Nv12Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -1208,7 +1106,6 @@ pub fn nv12_copy(
     Error::check(result, "NV12Copy")
 }
 
-/// NV21 から NV12 への変換
 pub fn nv21_to_nv12(
     src: &Nv21Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -1235,11 +1132,7 @@ pub fn nv21_to_nv12(
     Error::check(result, "NV21ToNV12")
 }
 
-// ============================================================
-// AR30 (10bit packed RGB)
-// ============================================================
 
-/// AR30 から ARGB への変換
 pub fn ar30_to_argb(
     src: &Ar30Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1262,7 +1155,6 @@ pub fn ar30_to_argb(
     Error::check(result, "AR30ToARGB")
 }
 
-/// AR30 から ABGR への変換
 pub fn ar30_to_abgr(
     src: &Ar30Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -1285,7 +1177,6 @@ pub fn ar30_to_abgr(
     Error::check(result, "AR30ToABGR")
 }
 
-/// AR30 から AB30 への変換
 pub fn ar30_to_ab30(
     src: &Ar30Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -1308,7 +1199,6 @@ pub fn ar30_to_ab30(
     Error::check(result, "AR30ToAB30")
 }
 
-/// ARGB から AR30 への変換
 pub fn argb_to_ar30(
     src: &ArgbImage<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -1331,7 +1221,6 @@ pub fn argb_to_ar30(
     Error::check(result, "ARGBToAR30")
 }
 
-/// ABGR から AR30 への変換
 pub fn abgr_to_ar30(
     src: &AbgrImage<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -1354,11 +1243,7 @@ pub fn abgr_to_ar30(
     Error::check(result, "ABGRToAR30")
 }
 
-// ============================================================
-// AR64 / AB64 (16bit per channel)
-// ============================================================
 
-/// AR64 から ARGB への変換
 pub fn ar64_to_argb(
     src: &Ar64Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1381,7 +1266,6 @@ pub fn ar64_to_argb(
     Error::check(result, "AR64ToARGB")
 }
 
-/// AR64 から AB64 への変換
 pub fn ar64_to_ab64(
     src: &Ar64Image<'_>,
     dst: &mut Ab64ImageMut<'_>,
@@ -1404,7 +1288,6 @@ pub fn ar64_to_ab64(
     Error::check(result, "AR64ToAB64")
 }
 
-/// ARGB から AR64 への変換
 pub fn argb_to_ar64(
     src: &ArgbImage<'_>,
     dst: &mut Ar64ImageMut<'_>,
@@ -1427,7 +1310,6 @@ pub fn argb_to_ar64(
     Error::check(result, "ARGBToAR64")
 }
 
-/// AB64 から ARGB への変換
 pub fn ab64_to_argb(
     src: &Ab64Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1450,7 +1332,6 @@ pub fn ab64_to_argb(
     Error::check(result, "AB64ToARGB")
 }
 
-/// ARGB から AB64 への変換
 pub fn argb_to_ab64(
     src: &ArgbImage<'_>,
     dst: &mut Ab64ImageMut<'_>,
@@ -1473,9 +1354,6 @@ pub fn argb_to_ab64(
     Error::check(result, "ARGBToAB64")
 }
 
-/// AR64 チャンネルシャッフル
-///
-/// `shuffler` はチャンネルの並び替え順序を指定する 4 バイト配列
 pub fn ar64_shuffle(
     src: &Ar64Image<'_>,
     dst: &mut Ar64ImageMut<'_>,
@@ -1500,11 +1378,7 @@ pub fn ar64_shuffle(
     Error::check(result, "AR64Shuffle")
 }
 
-// ============================================================
-// 12bit 高ビット深度変換
-// ============================================================
 
-/// I012 (12bit I420) から I420 への変換
 pub fn i012_to_i420(
     src: &I012Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -1535,7 +1409,6 @@ pub fn i012_to_i420(
     Error::check(result, "I012ToI420")
 }
 
-/// I012 (12bit I420) から P012 への変換
 pub fn i012_to_p012(
     src: &I012Image<'_>,
     dst: &mut P012ImageMut<'_>,
@@ -1564,7 +1437,6 @@ pub fn i012_to_p012(
     Error::check(result, "I012ToP012")
 }
 
-/// I420 から I012 (12bit I420) への変換
 pub fn i420_to_i012(
     src: &I420Image<'_>,
     dst: &mut I012ImageMut<'_>,
@@ -1595,7 +1467,6 @@ pub fn i420_to_i012(
     Error::check(result, "I420ToI012")
 }
 
-/// I212 (12bit I422) から I420 への変換
 pub fn i212_to_i420(
     src: &I212Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -1626,7 +1497,6 @@ pub fn i212_to_i420(
     Error::check(result, "I212ToI420")
 }
 
-/// I212 (12bit I422) から I422 への変換
 pub fn i212_to_i422(
     src: &I212Image<'_>,
     dst: &mut I422ImageMut<'_>,
@@ -1657,7 +1527,6 @@ pub fn i212_to_i422(
     Error::check(result, "I212ToI422")
 }
 
-/// I212 (12bit I422) から P212 への変換
 pub fn i212_to_p212(
     src: &I212Image<'_>,
     dst: &mut P212ImageMut<'_>,
@@ -1686,7 +1555,6 @@ pub fn i212_to_p212(
     Error::check(result, "I212ToP212")
 }
 
-/// I412 (12bit I444) から I420 への変換
 pub fn i412_to_i420(
     src: &I412Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -1717,7 +1585,6 @@ pub fn i412_to_i420(
     Error::check(result, "I412ToI420")
 }
 
-/// I412 (12bit I444) から I444 への変換
 pub fn i412_to_i444(
     src: &I412Image<'_>,
     dst: &mut I444ImageMut<'_>,
@@ -1748,7 +1615,6 @@ pub fn i412_to_i444(
     Error::check(result, "I412ToI444")
 }
 
-/// P012 から I012 (12bit I420) への変換
 pub fn p012_to_i012(
     src: &P012Image<'_>,
     dst: &mut I012ImageMut<'_>,
@@ -1776,11 +1642,7 @@ pub fn p012_to_i012(
 
     Error::check(result, "P012ToI012")
 }
-// ============================================================
-// I010 (10bit I420) 変換
-// ============================================================
 
-/// I010 (10bit I420) から ARGB への変換
 pub fn i010_to_argb(
     src: &I010Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1807,7 +1669,6 @@ pub fn i010_to_argb(
     Error::check(result, "I010ToARGB")
 }
 
-/// I010 (10bit I420) から ABGR への変換
 pub fn i010_to_abgr(
     src: &I010Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -1834,7 +1695,6 @@ pub fn i010_to_abgr(
     Error::check(result, "I010ToABGR")
 }
 
-/// I010 (10bit I420) から AR30 への変換
 pub fn i010_to_ar30(
     src: &I010Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -1861,7 +1721,6 @@ pub fn i010_to_ar30(
     Error::check(result, "I010ToAR30")
 }
 
-/// I010 (10bit I420) から AB30 への変換
 pub fn i010_to_ab30(
     src: &I010Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -1888,7 +1747,6 @@ pub fn i010_to_ab30(
     Error::check(result, "I010ToAB30")
 }
 
-/// I010 (10bit I420) から I420 (8bit) への変換
 pub fn i010_to_i420(
     src: &I010Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -1919,7 +1777,6 @@ pub fn i010_to_i420(
     Error::check(result, "I010ToI420")
 }
 
-/// I010 (10bit I420) から I410 (10bit I444) への変換
 pub fn i010_to_i410(
     src: &I010Image<'_>,
     dst: &mut I410ImageMut<'_>,
@@ -1950,7 +1807,6 @@ pub fn i010_to_i410(
     Error::check(result, "I010ToI410")
 }
 
-/// I010 (10bit I420) から NV12 (8bit) への変換
 pub fn i010_to_nv12(
     src: &I010Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -1979,7 +1835,6 @@ pub fn i010_to_nv12(
     Error::check(result, "I010ToNV12")
 }
 
-/// I010 (10bit I420) から P010 への変換
 pub fn i010_to_p010(
     src: &I010Image<'_>,
     dst: &mut P010ImageMut<'_>,
@@ -2008,7 +1863,6 @@ pub fn i010_to_p010(
     Error::check(result, "I010ToP010")
 }
 
-/// I010 (10bit I420) 画像のコピー
 pub fn i010_copy(
     src: &I010Image<'_>,
     dst: &mut I010ImageMut<'_>,
@@ -2039,11 +1893,7 @@ pub fn i010_copy(
     Error::check(result, "I010Copy")
 }
 
-// ============================================================
-// I210 (10bit I422) 変換
-// ============================================================
 
-/// I210 (10bit I422) から ARGB への変換
 pub fn i210_to_argb(
     src: &I210Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2070,7 +1920,6 @@ pub fn i210_to_argb(
     Error::check(result, "I210ToARGB")
 }
 
-/// I210 (10bit I422) から ABGR への変換
 pub fn i210_to_abgr(
     src: &I210Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -2097,7 +1946,6 @@ pub fn i210_to_abgr(
     Error::check(result, "I210ToABGR")
 }
 
-/// I210 (10bit I422) から AR30 への変換
 pub fn i210_to_ar30(
     src: &I210Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -2124,7 +1972,6 @@ pub fn i210_to_ar30(
     Error::check(result, "I210ToAR30")
 }
 
-/// I210 (10bit I422) から AB30 への変換
 pub fn i210_to_ab30(
     src: &I210Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -2151,7 +1998,6 @@ pub fn i210_to_ab30(
     Error::check(result, "I210ToAB30")
 }
 
-/// I210 (10bit I422) から I010 (10bit I420) への変換
 pub fn i210_to_i010(
     src: &I210Image<'_>,
     dst: &mut I010ImageMut<'_>,
@@ -2182,7 +2028,6 @@ pub fn i210_to_i010(
     Error::check(result, "I210ToI010")
 }
 
-/// I210 (10bit I422) から I410 (10bit I444) への変換
 pub fn i210_to_i410(
     src: &I210Image<'_>,
     dst: &mut I410ImageMut<'_>,
@@ -2213,7 +2058,6 @@ pub fn i210_to_i410(
     Error::check(result, "I210ToI410")
 }
 
-/// I210 (10bit I422) から I420 (8bit) への変換
 pub fn i210_to_i420(
     src: &I210Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -2244,7 +2088,6 @@ pub fn i210_to_i420(
     Error::check(result, "I210ToI420")
 }
 
-/// I210 (10bit I422) から I422 (8bit) への変換
 pub fn i210_to_i422(
     src: &I210Image<'_>,
     dst: &mut I422ImageMut<'_>,
@@ -2275,7 +2118,6 @@ pub fn i210_to_i422(
     Error::check(result, "I210ToI422")
 }
 
-/// I422 (8bit) から I210 (10bit I422) への変換
 pub fn i422_to_i210(
     src: &I422Image<'_>,
     dst: &mut I210ImageMut<'_>,
@@ -2306,7 +2148,6 @@ pub fn i422_to_i210(
     Error::check(result, "I422ToI210")
 }
 
-/// I210 (10bit I422) から P210 への変換
 pub fn i210_to_p210(
     src: &I210Image<'_>,
     dst: &mut P210ImageMut<'_>,
@@ -2335,7 +2176,6 @@ pub fn i210_to_p210(
     Error::check(result, "I210ToP210")
 }
 
-/// I210 (10bit I422) 画像のコピー
 pub fn i210_copy(
     src: &I210Image<'_>,
     dst: &mut I210ImageMut<'_>,
@@ -2366,11 +2206,7 @@ pub fn i210_copy(
     Error::check(result, "I210Copy")
 }
 
-// ============================================================
-// I410 (10bit I444) 変換
-// ============================================================
 
-/// I410 (10bit I444) から I010 (10bit I420) への変換
 pub fn i410_to_i010(
     src: &I410Image<'_>,
     dst: &mut I010ImageMut<'_>,
@@ -2401,7 +2237,6 @@ pub fn i410_to_i010(
     Error::check(result, "I410ToI010")
 }
 
-/// I410 (10bit I444) から I420 (8bit) への変換
 pub fn i410_to_i420(
     src: &I410Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -2432,7 +2267,6 @@ pub fn i410_to_i420(
     Error::check(result, "I410ToI420")
 }
 
-/// I410 (10bit I444) から I444 (8bit) への変換
 pub fn i410_to_i444(
     src: &I410Image<'_>,
     dst: &mut I444ImageMut<'_>,
@@ -2463,7 +2297,6 @@ pub fn i410_to_i444(
     Error::check(result, "I410ToI444")
 }
 
-/// I410 (10bit I444) 画像のコピー
 pub fn i410_copy(
     src: &I410Image<'_>,
     dst: &mut I410ImageMut<'_>,
@@ -2494,11 +2327,7 @@ pub fn i410_copy(
     Error::check(result, "I410Copy")
 }
 
-// ============================================================
-// H 系 (BT.709) 10bit 変換
-// ============================================================
 
-/// H010 (BT.709 10bit I420) から ARGB への変換
 pub fn h010_to_argb(
     src: &H010Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2525,7 +2354,6 @@ pub fn h010_to_argb(
     Error::check(result, "H010ToARGB")
 }
 
-/// H010 (BT.709 10bit I420) から ABGR への変換
 pub fn h010_to_abgr(
     src: &H010Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -2552,7 +2380,6 @@ pub fn h010_to_abgr(
     Error::check(result, "H010ToABGR")
 }
 
-/// H010 (BT.709 10bit I420) から AR30 への変換
 pub fn h010_to_ar30(
     src: &H010Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -2579,7 +2406,6 @@ pub fn h010_to_ar30(
     Error::check(result, "H010ToAR30")
 }
 
-/// H010 (BT.709 10bit I420) から AB30 への変換
 pub fn h010_to_ab30(
     src: &H010Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -2606,7 +2432,6 @@ pub fn h010_to_ab30(
     Error::check(result, "H010ToAB30")
 }
 
-/// H210 (BT.709 10bit I422) から ARGB への変換
 pub fn h210_to_argb(
     src: &H210Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2633,7 +2458,6 @@ pub fn h210_to_argb(
     Error::check(result, "H210ToARGB")
 }
 
-/// H210 (BT.709 10bit I422) から ABGR への変換
 pub fn h210_to_abgr(
     src: &H210Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -2660,7 +2484,6 @@ pub fn h210_to_abgr(
     Error::check(result, "H210ToABGR")
 }
 
-/// H210 (BT.709 10bit I422) から AR30 への変換
 pub fn h210_to_ar30(
     src: &H210Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -2687,7 +2510,6 @@ pub fn h210_to_ar30(
     Error::check(result, "H210ToAR30")
 }
 
-/// H210 (BT.709 10bit I422) から AB30 への変換
 pub fn h210_to_ab30(
     src: &H210Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -2714,11 +2536,7 @@ pub fn h210_to_ab30(
     Error::check(result, "H210ToAB30")
 }
 
-// ============================================================
-// H 系 (BT.709) 8bit 変換
-// ============================================================
 
-/// H420 (BT.709 I420) から ARGB への変換
 pub fn h420_to_argb(
     src: &H420Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2745,7 +2563,6 @@ pub fn h420_to_argb(
     Error::check(result, "H420ToARGB")
 }
 
-/// H420 (BT.709 I420) から ABGR への変換
 pub fn h420_to_abgr(
     src: &H420Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -2772,7 +2589,6 @@ pub fn h420_to_abgr(
     Error::check(result, "H420ToABGR")
 }
 
-/// H420 (BT.709 I420) から AR30 への変換
 pub fn h420_to_ar30(
     src: &H420Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -2799,7 +2615,6 @@ pub fn h420_to_ar30(
     Error::check(result, "H420ToAR30")
 }
 
-/// H420 (BT.709 I420) から AB30 への変換
 pub fn h420_to_ab30(
     src: &H420Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -2826,7 +2641,6 @@ pub fn h420_to_ab30(
     Error::check(result, "H420ToAB30")
 }
 
-/// H420 (BT.709 I420) から RAW への変換
 pub fn h420_to_raw(
     src: &H420Image<'_>,
     dst: &mut RawImageMut<'_>,
@@ -2853,7 +2667,6 @@ pub fn h420_to_raw(
     Error::check(result, "H420ToRAW")
 }
 
-/// H420 (BT.709 I420) から RGB24 への変換
 pub fn h420_to_rgb24(
     src: &H420Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -2880,7 +2693,6 @@ pub fn h420_to_rgb24(
     Error::check(result, "H420ToRGB24")
 }
 
-/// H420 (BT.709 I420) から RGB565 への変換
 pub fn h420_to_rgb565(
     src: &H420Image<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -2907,7 +2719,6 @@ pub fn h420_to_rgb565(
     Error::check(result, "H420ToRGB565")
 }
 
-/// H422 (BT.709 I422) から ARGB への変換
 pub fn h422_to_argb(
     src: &H422Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2934,7 +2745,6 @@ pub fn h422_to_argb(
     Error::check(result, "H422ToARGB")
 }
 
-/// H422 (BT.709 I422) から ABGR への変換
 pub fn h422_to_abgr(
     src: &H422Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -2961,7 +2771,6 @@ pub fn h422_to_abgr(
     Error::check(result, "H422ToABGR")
 }
 
-/// H444 (BT.709 I444) から ARGB への変換
 pub fn h444_to_argb(
     src: &H444Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2988,7 +2797,6 @@ pub fn h444_to_argb(
     Error::check(result, "H444ToARGB")
 }
 
-/// H444 (BT.709 I444) から ABGR への変換
 pub fn h444_to_abgr(
     src: &H444Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -3015,11 +2823,7 @@ pub fn h444_to_abgr(
     Error::check(result, "H444ToABGR")
 }
 
-// ============================================================
-// U 系 (BT.2020) 10bit 変換
-// ============================================================
 
-/// U010 (BT.2020 10bit I420) から ARGB への変換
 pub fn u010_to_argb(
     src: &U010Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -3046,7 +2850,6 @@ pub fn u010_to_argb(
     Error::check(result, "U010ToARGB")
 }
 
-/// U010 (BT.2020 10bit I420) から ABGR への変換
 pub fn u010_to_abgr(
     src: &U010Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -3073,7 +2876,6 @@ pub fn u010_to_abgr(
     Error::check(result, "U010ToABGR")
 }
 
-/// U010 (BT.2020 10bit I420) から AR30 への変換
 pub fn u010_to_ar30(
     src: &U010Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -3100,7 +2902,6 @@ pub fn u010_to_ar30(
     Error::check(result, "U010ToAR30")
 }
 
-/// U010 (BT.2020 10bit I420) から AB30 への変換
 pub fn u010_to_ab30(
     src: &U010Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -3127,7 +2928,6 @@ pub fn u010_to_ab30(
     Error::check(result, "U010ToAB30")
 }
 
-/// U210 (BT.2020 10bit I422) から ARGB への変換
 pub fn u210_to_argb(
     src: &U210Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -3154,7 +2954,6 @@ pub fn u210_to_argb(
     Error::check(result, "U210ToARGB")
 }
 
-/// U210 (BT.2020 10bit I422) から ABGR への変換
 pub fn u210_to_abgr(
     src: &U210Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -3181,7 +2980,6 @@ pub fn u210_to_abgr(
     Error::check(result, "U210ToABGR")
 }
 
-/// U210 (BT.2020 10bit I422) から AR30 への変換
 pub fn u210_to_ar30(
     src: &U210Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -3208,7 +3006,6 @@ pub fn u210_to_ar30(
     Error::check(result, "U210ToAR30")
 }
 
-/// U210 (BT.2020 10bit I422) から AB30 への変換
 pub fn u210_to_ab30(
     src: &U210Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -3235,11 +3032,7 @@ pub fn u210_to_ab30(
     Error::check(result, "U210ToAB30")
 }
 
-// ============================================================
-// U 系 (BT.2020) 8bit 変換
-// ============================================================
 
-/// U420 (BT.2020 I420) から ARGB への変換
 pub fn u420_to_argb(
     src: &U420Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -3266,7 +3059,6 @@ pub fn u420_to_argb(
     Error::check(result, "U420ToARGB")
 }
 
-/// U420 (BT.2020 I420) から ABGR への変換
 pub fn u420_to_abgr(
     src: &U420Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -3293,7 +3085,6 @@ pub fn u420_to_abgr(
     Error::check(result, "U420ToABGR")
 }
 
-/// U422 (BT.2020 I422) から ARGB への変換
 pub fn u422_to_argb(
     src: &U422Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -3320,7 +3111,6 @@ pub fn u422_to_argb(
     Error::check(result, "U422ToARGB")
 }
 
-/// U422 (BT.2020 I422) から ABGR への変換
 pub fn u422_to_abgr(
     src: &U422Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -3347,7 +3137,6 @@ pub fn u422_to_abgr(
     Error::check(result, "U422ToABGR")
 }
 
-/// U444 (BT.2020 I444) から ARGB への変換
 pub fn u444_to_argb(
     src: &U444Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -3374,7 +3163,6 @@ pub fn u444_to_argb(
     Error::check(result, "U444ToARGB")
 }
 
-/// U444 (BT.2020 I444) から ABGR への変換
 pub fn u444_to_abgr(
     src: &U444Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -3401,11 +3189,7 @@ pub fn u444_to_abgr(
     Error::check(result, "U444ToABGR")
 }
 
-// ============================================================
-// P 系 (packed 10bit) 変換
-// ============================================================
 
-/// P010 から I010 (10bit I420) への変換
 pub fn p010_to_i010(
     src: &P010Image<'_>,
     dst: &mut I010ImageMut<'_>,
@@ -3434,7 +3218,6 @@ pub fn p010_to_i010(
     Error::check(result, "P010ToI010")
 }
 
-/// P010 から NV12 (8bit) への変換
 pub fn p010_to_nv12(
     src: &P010Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -3461,7 +3244,6 @@ pub fn p010_to_nv12(
     Error::check(result, "P010ToNV12")
 }
 
-/// P010 から P410 (4:4:4) への変換
 pub fn p010_to_p410(
     src: &P010Image<'_>,
     dst: &mut P410ImageMut<'_>,
@@ -3488,14 +3270,11 @@ pub fn p010_to_p410(
     Error::check(result, "P010ToP410")
 }
 
-/// P210 から P410 (4:4:4) への変換
 pub fn p210_to_p410(
     src: &P210Image<'_>,
     dst: &mut P410ImageMut<'_>,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // P210 はクロマの高さ = 輝度の高さ（4:2:2）
-    // ソースのバリデーションもクロマ高さ = height を使う
     if src.y.len() < src.y_stride * size.height {
         return Err(Error::with_reason(
             -1,
@@ -3530,11 +3309,7 @@ pub fn p210_to_p410(
     Error::check(result, "P210ToP410")
 }
 
-// ============================================================
-// I420 -> 10bit 変換
-// ============================================================
 
-/// I420 (8bit) から I010 (10bit I420) への変換
 pub fn i420_to_i010(
     src: &I420Image<'_>,
     dst: &mut I010ImageMut<'_>,
@@ -3565,7 +3340,6 @@ pub fn i420_to_i010(
     Error::check(result, "I420ToI010")
 }
 
-/// I420 (8bit) から AR30 への変換
 pub fn i420_to_ar30(
     src: &I420Image<'_>,
     dst: &mut Ar30ImageMut<'_>,
@@ -3592,7 +3366,6 @@ pub fn i420_to_ar30(
     Error::check(result, "I420ToAR30")
 }
 
-/// I420 (8bit) から AB30 への変換
 pub fn i420_to_ab30(
     src: &I420Image<'_>,
     dst: &mut Ab30ImageMut<'_>,
@@ -3619,11 +3392,7 @@ pub fn i420_to_ab30(
     Error::check(result, "I420ToAB30")
 }
 
-// ============================================================
-// 追加コピー
-// ============================================================
 
-/// I422 画像のコピー
 pub fn i422_copy(
     src: &I422Image<'_>,
     dst: &mut I422ImageMut<'_>,
@@ -3654,7 +3423,6 @@ pub fn i422_copy(
     Error::check(result, "I422Copy")
 }
 
-/// I444 画像のコピー
 pub fn i444_copy(
     src: &I444Image<'_>,
     dst: &mut I444ImageMut<'_>,
@@ -3685,7 +3453,6 @@ pub fn i444_copy(
     Error::check(result, "I444Copy")
 }
 
-/// NV21 画像のコピー
 pub fn nv21_copy(
     src: &Nv21Image<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -3712,14 +3479,7 @@ pub fn nv21_copy(
     Error::check(result, "NV21Copy")
 }
 
-// ============================================================
-// Android フォーマット
-// ============================================================
 
-/// Android420 から ARGB への変換
-///
-/// Android の NV12/NV21 系フォーマットから ARGB に変換する。
-/// `pixel_stride_uv` は UV ピクセルストライド（1: planar、2: interleaved）。
 pub fn android420_to_argb(
     src: &Android420Image<'_>,
     pixel_stride_uv: usize,
@@ -3748,9 +3508,6 @@ pub fn android420_to_argb(
     Error::check(result, "Android420ToARGB")
 }
 
-/// Android420 から ABGR への変換
-///
-/// `pixel_stride_uv` は UV ピクセルストライド（1: planar、2: interleaved）。
 pub fn android420_to_abgr(
     src: &Android420Image<'_>,
     pixel_stride_uv: usize,
@@ -3779,9 +3536,6 @@ pub fn android420_to_abgr(
     Error::check(result, "Android420ToABGR")
 }
 
-/// Android420 から I420 への変換
-///
-/// `pixel_stride_uv` は UV ピクセルストライド（1: planar、2: interleaved）。
 pub fn android420_to_i420(
     src: &Android420Image<'_>,
     pixel_stride_uv: usize,
@@ -3814,11 +3568,7 @@ pub fn android420_to_i420(
     Error::check(result, "Android420ToI420")
 }
 
-// ============================================================
-// MM21 (MediaTek タイル形式)
-// ============================================================
 
-/// MM21 から I420 への変換
 pub fn mm21_to_i420(
     src: &Mm21Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -3847,7 +3597,6 @@ pub fn mm21_to_i420(
     Error::check(result, "MM21ToI420")
 }
 
-/// MM21 から NV12 への変換
 pub fn mm21_to_nv12(
     src: &Mm21Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -3874,7 +3623,6 @@ pub fn mm21_to_nv12(
     Error::check(result, "MM21ToNV12")
 }
 
-/// MM21 から YUY2 への変換
 pub fn mm21_to_yuy2(
     src: &Mm21Image<'_>,
     dst: &mut Yuy2ImageMut<'_>,
@@ -3899,9 +3647,6 @@ pub fn mm21_to_yuy2(
     Error::check(result, "MM21ToYUY2")
 }
 
-/// MT2T から P010 への変換
-///
-/// MediaTek のタイル形式から P010 に変換する。
 pub fn mt2t_to_p010(
     src: &Mt2tImage<'_>,
     dst: &mut P010ImageMut<'_>,
@@ -3928,11 +3673,7 @@ pub fn mt2t_to_p010(
     Error::check(result, "MT2TToP010")
 }
 
-// ============================================================
-// AYUV
-// ============================================================
 
-/// AYUV から NV12 への変換
 pub fn ayuv_to_nv12(
     src: &AyuvImage<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -3957,7 +3698,6 @@ pub fn ayuv_to_nv12(
     Error::check(result, "AYUVToNV12")
 }
 
-/// AYUV から NV21 への変換
 pub fn ayuv_to_nv21(
     src: &AyuvImage<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -3982,11 +3722,7 @@ pub fn ayuv_to_nv21(
     Error::check(result, "AYUVToNV21")
 }
 
-// ============================================================
-// Detile (タイル解除)
-// ============================================================
 
-/// タイル化されたプレーンをリニアに変換する
 pub fn detile_plane(
     src: &[u8],
     src_stride: usize,
@@ -4025,7 +3761,6 @@ pub fn detile_plane(
     Error::check(result, "DetilePlane")
 }
 
-/// タイル化された 16bit プレーンをリニアに変換する
 pub fn detile_plane_16(
     src: &[u16],
     src_stride: usize,
@@ -4064,7 +3799,6 @@ pub fn detile_plane_16(
     Error::check(result, "DetilePlane_16")
 }
 
-/// タイル化されたインターリーブ UV プレーンを分割してリニアに変換する
 pub fn detile_split_uv_plane(
     src_uv: &[u8],
     src_stride_uv: usize,
@@ -4090,7 +3824,6 @@ pub fn detile_split_uv_plane(
     };
 }
 
-/// タイル化された Y と UV プレーンから YUY2 に変換する
 pub fn detile_to_yuy2(
     src: &Nv12Image<'_>,
     dst: &mut Yuy2ImageMut<'_>,
@@ -4117,11 +3850,7 @@ pub fn detile_to_yuy2(
     Ok(())
 }
 
-// ============================================================
-// 追加 NV12/NV21 変換
-// ============================================================
 
-/// NV12 から RAW への変換
 pub fn nv12_to_raw(
     src: &Nv12Image<'_>,
     dst: &mut RawImageMut<'_>,
@@ -4146,7 +3875,6 @@ pub fn nv12_to_raw(
     Error::check(result, "NV12ToRAW")
 }
 
-/// NV12 から RGB565 への変換
 pub fn nv12_to_rgb565(
     src: &Nv12Image<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -4171,18 +3899,12 @@ pub fn nv12_to_rgb565(
     Error::check(result, "NV12ToRGB565")
 }
 
-/// NV12 から NV24 への変換
-///
-/// NV24 は 4:4:4 サブサンプリングのため、chroma の高さが luma と同じになる。
-/// validate_biplanar_dst は chroma を height/2 で検証するため、
-/// dst の chroma バッファサイズを別途検証する。
 pub fn nv12_to_nv24(
     src: &Nv12Image<'_>,
     dst: &mut Nv24ImageMut<'_>,
     size: ImageSize,
 ) -> Result<(), Error> {
     src.validate(size, "NV12ToNV24")?;
-    // NV24 の dst は chroma の高さが luma と同じなので個別に検証する
     if dst.y.len() < dst.y_stride * size.height {
         return Err(Error::with_reason(
             -1,
@@ -4216,18 +3938,11 @@ pub fn nv12_to_nv24(
     Error::check(result, "NV12ToNV24")
 }
 
-/// NV16 から NV24 への変換
-///
-/// NV16 は 4:2:2 サブサンプリングのため、chroma の高さが luma と同じになる。
-/// NV24 は 4:4:4 サブサンプリングのため、chroma の高さが luma と同じになる。
-/// validate_biplanar_src/dst は chroma を height/2 で検証するため、
-/// src/dst の chroma バッファサイズを別途検証する。
 pub fn nv16_to_nv24(
     src: &Nv16Image<'_>,
     dst: &mut Nv24ImageMut<'_>,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // NV16 の src は chroma の高さが luma と同じなので個別に検証する
     if src.y.len() < src.y_stride * size.height {
         return Err(Error::with_reason(
             -1,
@@ -4242,7 +3957,6 @@ pub fn nv16_to_nv24(
             "source UV buffer too small",
         ));
     }
-    // NV24 の dst は chroma の高さが luma と同じなので個別に検証する
     if dst.y.len() < dst.y_stride * size.height {
         return Err(Error::with_reason(
             -1,
@@ -4276,7 +3990,6 @@ pub fn nv16_to_nv24(
     Error::check(result, "NV16ToNV24")
 }
 
-/// NV21 から RAW への変換
 pub fn nv21_to_raw(
     src: &Nv21Image<'_>,
     dst: &mut RawImageMut<'_>,
@@ -4301,7 +4014,6 @@ pub fn nv21_to_raw(
     Error::check(result, "NV21ToRAW")
 }
 
-/// NV21 から YUV24 への変換
 pub fn nv21_to_yuv24(
     src: &Nv21Image<'_>,
     dst: &mut Yuv24ImageMut<'_>,
@@ -4326,7 +4038,6 @@ pub fn nv21_to_yuv24(
     Error::check(result, "NV21ToYUV24")
 }
 
-/// ABGR から NV12 への変換
 pub fn abgr_to_nv12(
     src: &AbgrImage<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -4351,7 +4062,6 @@ pub fn abgr_to_nv12(
     Error::check(result, "ABGRToNV12")
 }
 
-/// ABGR から NV21 への変換
 pub fn abgr_to_nv21(
     src: &AbgrImage<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -4376,11 +4086,7 @@ pub fn abgr_to_nv21(
     Error::check(result, "ABGRToNV21")
 }
 
-// ============================================================
-// YUY2 -> 他
-// ============================================================
 
-/// YUY2 から ARGB への変換
 pub fn yuy2_to_argb(
     src: &Yuy2Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -4403,7 +4109,6 @@ pub fn yuy2_to_argb(
     Error::check(result, "YUY2ToARGB")
 }
 
-/// YUY2 から I420 への変換
 pub fn yuy2_to_i420(
     src: &Yuy2Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -4430,7 +4135,6 @@ pub fn yuy2_to_i420(
     Error::check(result, "YUY2ToI420")
 }
 
-/// YUY2 から I422 への変換
 pub fn yuy2_to_i422(
     src: &Yuy2Image<'_>,
     dst: &mut I422ImageMut<'_>,
@@ -4457,7 +4161,6 @@ pub fn yuy2_to_i422(
     Error::check(result, "YUY2ToI422")
 }
 
-/// YUY2 から NV12 への変換
 pub fn yuy2_to_nv12(
     src: &Yuy2Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -4482,7 +4185,6 @@ pub fn yuy2_to_nv12(
     Error::check(result, "YUY2ToNV12")
 }
 
-/// YUY2 から Y プレーンへの変換
 pub fn yuy2_to_y(
     src: &Yuy2Image<'_>,
     dst_y: &mut [u8],
@@ -4512,11 +4214,7 @@ pub fn yuy2_to_y(
     Error::check(result, "YUY2ToY")
 }
 
-// ============================================================
-// 他 -> YUY2
-// ============================================================
 
-/// ARGB から YUY2 への変換
 pub fn argb_to_yuy2(
     src: &ArgbImage<'_>,
     dst: &mut Yuy2ImageMut<'_>,
@@ -4539,7 +4237,6 @@ pub fn argb_to_yuy2(
     Error::check(result, "ARGBToYUY2")
 }
 
-/// I420 から YUY2 への変換
 pub fn i420_to_yuy2(
     src: &I420Image<'_>,
     dst: &mut Yuy2ImageMut<'_>,
@@ -4566,7 +4263,6 @@ pub fn i420_to_yuy2(
     Error::check(result, "I420ToYUY2")
 }
 
-/// I422 から YUY2 への変換
 pub fn i422_to_yuy2(
     src: &I422Image<'_>,
     dst: &mut Yuy2ImageMut<'_>,
@@ -4593,11 +4289,7 @@ pub fn i422_to_yuy2(
     Error::check(result, "I422ToYUY2")
 }
 
-// ============================================================
-// UYVY -> 他
-// ============================================================
 
-/// UYVY から ARGB への変換
 pub fn uyvy_to_argb(
     src: &UyvyImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -4620,7 +4312,6 @@ pub fn uyvy_to_argb(
     Error::check(result, "UYVYToARGB")
 }
 
-/// UYVY から I420 への変換
 pub fn uyvy_to_i420(
     src: &UyvyImage<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -4647,7 +4338,6 @@ pub fn uyvy_to_i420(
     Error::check(result, "UYVYToI420")
 }
 
-/// UYVY から I422 への変換
 pub fn uyvy_to_i422(
     src: &UyvyImage<'_>,
     dst: &mut I422ImageMut<'_>,
@@ -4674,7 +4364,6 @@ pub fn uyvy_to_i422(
     Error::check(result, "UYVYToI422")
 }
 
-/// UYVY から NV12 への変換
 pub fn uyvy_to_nv12(
     src: &UyvyImage<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -4699,7 +4388,6 @@ pub fn uyvy_to_nv12(
     Error::check(result, "UYVYToNV12")
 }
 
-/// UYVY から Y プレーンへの変換
 pub fn uyvy_to_y(
     src: &UyvyImage<'_>,
     dst_y: &mut [u8],
@@ -4729,11 +4417,7 @@ pub fn uyvy_to_y(
     Error::check(result, "UYVYToY")
 }
 
-// ============================================================
-// 他 -> UYVY
-// ============================================================
 
-/// ARGB から UYVY への変換
 pub fn argb_to_uyvy(
     src: &ArgbImage<'_>,
     dst: &mut UyvyImageMut<'_>,
@@ -4756,7 +4440,6 @@ pub fn argb_to_uyvy(
     Error::check(result, "ARGBToUYVY")
 }
 
-/// I420 から UYVY への変換
 pub fn i420_to_uyvy(
     src: &I420Image<'_>,
     dst: &mut UyvyImageMut<'_>,
@@ -4783,7 +4466,6 @@ pub fn i420_to_uyvy(
     Error::check(result, "I420ToUYVY")
 }
 
-/// I422 から UYVY への変換
 pub fn i422_to_uyvy(
     src: &I422Image<'_>,
     dst: &mut UyvyImageMut<'_>,
@@ -4810,11 +4492,7 @@ pub fn i422_to_uyvy(
     Error::check(result, "I422ToUYVY")
 }
 
-// ============================================================
-// I400 (グレースケール) 変換
-// ============================================================
 
-/// I400 (グレースケール) から ARGB への変換
 pub fn i400_to_argb(
     src: &I400Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -4837,7 +4515,6 @@ pub fn i400_to_argb(
     Error::check(result, "I400ToARGB")
 }
 
-/// I400 (グレースケール) から I400 へのコピー
 pub fn i400_to_i400(
     src: &I400Image<'_>,
     dst: &mut I400ImageMut<'_>,
@@ -4860,9 +4537,6 @@ pub fn i400_to_i400(
     Error::check(result, "I400ToI400")
 }
 
-/// I400 (グレースケール) から I420 への変換
-///
-/// U/V プレーンは 128 で埋められる。
 pub fn i400_to_i420(
     src: &I400Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -4889,9 +4563,6 @@ pub fn i400_to_i420(
     Error::check(result, "I400ToI420")
 }
 
-/// I400 (グレースケール) から NV21 への変換
-///
-/// VU プレーンは 128 で埋められる。
 pub fn i400_to_nv21(
     src: &I400Image<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -4916,9 +4587,6 @@ pub fn i400_to_nv21(
     Error::check(result, "I400ToNV21")
 }
 
-/// I420 から I400 (グレースケール) への変換
-///
-/// Y プレーンのみをコピーし、U/V プレーンは破棄される。
 pub fn i420_to_i400(
     src: &I420Image<'_>,
     dst: &mut I400ImageMut<'_>,
@@ -4945,7 +4613,6 @@ pub fn i420_to_i400(
     Error::check(result, "I420ToI400")
 }
 
-/// ARGB から I400 (グレースケール) への変換
 pub fn argb_to_i400(
     src: &ArgbImage<'_>,
     dst: &mut I400ImageMut<'_>,
@@ -4968,11 +4635,7 @@ pub fn argb_to_i400(
     Error::check(result, "ARGBToI400")
 }
 
-// ============================================================
-// アルファチャンネル付き変換
-// ============================================================
 
-/// アルファプレーン（入力）のバッファサイズを検証する
 fn validate_alpha_src(
     src_a: &[u8],
     src_stride_a: usize,
@@ -4990,7 +4653,6 @@ fn validate_alpha_src(
     Ok(())
 }
 
-/// アルファプレーン（出力）のバッファサイズを検証する
 fn validate_alpha_dst(
     dst_a: &[u8],
     dst_stride_a: usize,
@@ -5008,7 +4670,6 @@ fn validate_alpha_dst(
     Ok(())
 }
 
-/// I420 + アルファから ARGB への変換
 pub fn i420_alpha_to_argb(
     src: &I420Image<'_>,
     src_a: &[u8],
@@ -5042,7 +4703,6 @@ pub fn i420_alpha_to_argb(
     Error::check(result, "I420AlphaToARGB")
 }
 
-/// I420 + アルファから ABGR への変換
 pub fn i420_alpha_to_abgr(
     src: &I420Image<'_>,
     src_a: &[u8],
@@ -5076,7 +4736,6 @@ pub fn i420_alpha_to_abgr(
     Error::check(result, "I420AlphaToABGR")
 }
 
-/// I422 + アルファから ARGB への変換
 pub fn i422_alpha_to_argb(
     src: &I422Image<'_>,
     src_a: &[u8],
@@ -5110,7 +4769,6 @@ pub fn i422_alpha_to_argb(
     Error::check(result, "I422AlphaToARGB")
 }
 
-/// I422 + アルファから ABGR への変換
 pub fn i422_alpha_to_abgr(
     src: &I422Image<'_>,
     src_a: &[u8],
@@ -5144,7 +4802,6 @@ pub fn i422_alpha_to_abgr(
     Error::check(result, "I422AlphaToABGR")
 }
 
-/// I444 + アルファから ARGB への変換
 pub fn i444_alpha_to_argb(
     src: &I444Image<'_>,
     src_a: &[u8],
@@ -5178,7 +4835,6 @@ pub fn i444_alpha_to_argb(
     Error::check(result, "I444AlphaToARGB")
 }
 
-/// I444 + アルファから ABGR への変換
 pub fn i444_alpha_to_abgr(
     src: &I444Image<'_>,
     src_a: &[u8],
@@ -5212,7 +4868,6 @@ pub fn i444_alpha_to_abgr(
     Error::check(result, "I444AlphaToABGR")
 }
 
-/// ARGB から I420 + アルファへの変換
 pub fn argb_to_i420_alpha(
     src: &ArgbImage<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -5244,11 +4899,7 @@ pub fn argb_to_i420_alpha(
     Error::check(result, "ARGBToI420Alpha")
 }
 
-// ============================================================
-// J400 (JPEG グレースケール) 変換
-// ============================================================
 
-/// J400 (JPEG グレースケール) から ARGB への変換
 pub fn j400_to_argb(
     src: &J400Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -5271,11 +4922,7 @@ pub fn j400_to_argb(
     Error::check(result, "J400ToARGB")
 }
 
-// ============================================================
-// J420 (JPEG 4:2:0) 変換
-// ============================================================
 
-/// J420 (JPEG I420) から ARGB への変換
 pub fn j420_to_argb(
     src: &J420Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -5302,7 +4949,6 @@ pub fn j420_to_argb(
     Error::check(result, "J420ToARGB")
 }
 
-/// J420 (JPEG I420) から ABGR への変換
 pub fn j420_to_abgr(
     src: &J420Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -5329,7 +4975,6 @@ pub fn j420_to_abgr(
     Error::check(result, "J420ToABGR")
 }
 
-/// J420 (JPEG I420) から RAW への変換
 pub fn j420_to_raw(
     src: &J420Image<'_>,
     dst: &mut RawImageMut<'_>,
@@ -5356,7 +5001,6 @@ pub fn j420_to_raw(
     Error::check(result, "J420ToRAW")
 }
 
-/// J420 (JPEG I420) から RGB24 への変換
 pub fn j420_to_rgb24(
     src: &J420Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -5383,7 +5027,6 @@ pub fn j420_to_rgb24(
     Error::check(result, "J420ToRGB24")
 }
 
-/// J420 (JPEG I420) から RGB565 への変換
 pub fn j420_to_rgb565(
     src: &J420Image<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -5410,7 +5053,6 @@ pub fn j420_to_rgb565(
     Error::check(result, "J420ToRGB565")
 }
 
-/// J420 (JPEG I420) から I420 への変換
 pub fn j420_to_i420(
     src: &J420Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -5441,11 +5083,7 @@ pub fn j420_to_i420(
     Error::check(result, "J420ToI420")
 }
 
-// ============================================================
-// J422 (JPEG 4:2:2) 変換
-// ============================================================
 
-/// J422 (JPEG I422) から ARGB への変換
 pub fn j422_to_argb(
     src: &J422Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -5472,7 +5110,6 @@ pub fn j422_to_argb(
     Error::check(result, "J422ToARGB")
 }
 
-/// J422 (JPEG I422) から ABGR への変換
 pub fn j422_to_abgr(
     src: &J422Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -5499,11 +5136,7 @@ pub fn j422_to_abgr(
     Error::check(result, "J422ToABGR")
 }
 
-// ============================================================
-// J444 (JPEG 4:4:4) 変換
-// ============================================================
 
-/// J444 (JPEG I444) から ARGB への変換
 pub fn j444_to_argb(
     src: &J444Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -5530,7 +5163,6 @@ pub fn j444_to_argb(
     Error::check(result, "J444ToARGB")
 }
 
-/// J444 (JPEG I444) から ABGR への変換
 pub fn j444_to_abgr(
     src: &J444Image<'_>,
     dst: &mut AbgrImageMut<'_>,
@@ -5557,11 +5189,7 @@ pub fn j444_to_abgr(
     Error::check(result, "J444ToABGR")
 }
 
-// ============================================================
-// ARGB -> J系 変換
-// ============================================================
 
-/// ARGB から J400 (JPEG グレースケール) への変換
 pub fn argb_to_j400(
     src: &ArgbImage<'_>,
     dst: &mut J400ImageMut<'_>,
@@ -5584,7 +5212,6 @@ pub fn argb_to_j400(
     Error::check(result, "ARGBToJ400")
 }
 
-/// ARGB から J420 (JPEG I420) への変換
 pub fn argb_to_j420(
     src: &ArgbImage<'_>,
     dst: &mut J420ImageMut<'_>,
@@ -5611,7 +5238,6 @@ pub fn argb_to_j420(
     Error::check(result, "ARGBToJ420")
 }
 
-/// ARGB から J422 (JPEG I422) への変換
 pub fn argb_to_j422(
     src: &ArgbImage<'_>,
     dst: &mut J422ImageMut<'_>,
@@ -5638,7 +5264,6 @@ pub fn argb_to_j422(
     Error::check(result, "ARGBToJ422")
 }
 
-/// ARGB から J444 (JPEG I444) への変換
 pub fn argb_to_j444(
     src: &ArgbImage<'_>,
     dst: &mut J444ImageMut<'_>,
@@ -5665,11 +5290,7 @@ pub fn argb_to_j444(
     Error::check(result, "ARGBToJ444")
 }
 
-// ============================================================
-// ABGR -> J系 変換
-// ============================================================
 
-/// ABGR から J400 (JPEG グレースケール) への変換
 pub fn abgr_to_j400(
     src: &AbgrImage<'_>,
     dst: &mut J400ImageMut<'_>,
@@ -5692,7 +5313,6 @@ pub fn abgr_to_j400(
     Error::check(result, "ABGRToJ400")
 }
 
-/// ABGR から J420 (JPEG I420) への変換
 pub fn abgr_to_j420(
     src: &AbgrImage<'_>,
     dst: &mut J420ImageMut<'_>,
@@ -5719,7 +5339,6 @@ pub fn abgr_to_j420(
     Error::check(result, "ABGRToJ420")
 }
 
-/// ABGR から J422 (JPEG I422) への変換
 pub fn abgr_to_j422(
     src: &AbgrImage<'_>,
     dst: &mut J422ImageMut<'_>,
@@ -5746,11 +5365,7 @@ pub fn abgr_to_j422(
     Error::check(result, "ABGRToJ422")
 }
 
-// ============================================================
-// RAW -> J系 変換
-// ============================================================
 
-/// RAW から J400 (JPEG グレースケール) への変換
 pub fn raw_to_j400(
     src: &RawImage<'_>,
     dst: &mut J400ImageMut<'_>,
@@ -5773,7 +5388,6 @@ pub fn raw_to_j400(
     Error::check(result, "RAWToJ400")
 }
 
-/// RAW から J420 (JPEG I420) への変換
 pub fn raw_to_j420(
     src: &RawImage<'_>,
     dst: &mut J420ImageMut<'_>,
@@ -5800,7 +5414,6 @@ pub fn raw_to_j420(
     Error::check(result, "RAWToJ420")
 }
 
-/// RAW から J444 (JPEG I444) への変換
 pub fn raw_to_j444(
     src: &RawImage<'_>,
     dst: &mut J444ImageMut<'_>,
@@ -5827,7 +5440,6 @@ pub fn raw_to_j444(
     Error::check(result, "RAWToJ444")
 }
 
-/// RAW から JNV21 (JPEG NV21) への変換
 pub fn raw_to_jnv21(
     src: &RawImage<'_>,
     dst: &mut Nv21ImageMut<'_>,
@@ -5852,11 +5464,7 @@ pub fn raw_to_jnv21(
     Error::check(result, "RAWToJNV21")
 }
 
-// ============================================================
-// RGB24 -> J系 変換
-// ============================================================
 
-/// RGB24 から J400 (JPEG グレースケール) への変換
 pub fn rgb24_to_j400(
     src: &Rgb24Image<'_>,
     dst: &mut J400ImageMut<'_>,
@@ -5879,7 +5487,6 @@ pub fn rgb24_to_j400(
     Error::check(result, "RGB24ToJ400")
 }
 
-/// RGB24 から J420 (JPEG I420) への変換
 pub fn rgb24_to_j420(
     src: &Rgb24Image<'_>,
     dst: &mut J420ImageMut<'_>,
@@ -5906,11 +5513,7 @@ pub fn rgb24_to_j420(
     Error::check(result, "RGB24ToJ420")
 }
 
-// ============================================================
-// RGBA -> J系 変換
-// ============================================================
 
-/// RGBA から J400 (JPEG グレースケール) への変換
 pub fn rgba_to_j400(
     src: &RgbaImage<'_>,
     dst: &mut J400ImageMut<'_>,
@@ -5933,11 +5536,7 @@ pub fn rgba_to_j400(
     Error::check(result, "RGBAToJ400")
 }
 
-// ============================================================
-// RGBA 変換
-// ============================================================
 
-/// ARGB から RGBA への変換
 pub fn argb_to_rgba(
     src: &ArgbImage<'_>,
     dst: &mut RgbaImageMut<'_>,
@@ -5960,7 +5559,6 @@ pub fn argb_to_rgba(
     Error::check(result, "ARGBToRGBA")
 }
 
-/// RGBA から ARGB への変換
 pub fn rgba_to_argb(
     src: &RgbaImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -5983,7 +5581,6 @@ pub fn rgba_to_argb(
     Error::check(result, "RGBAToARGB")
 }
 
-/// RGBA から I420 への変換
 pub fn rgba_to_i420(
     src: &RgbaImage<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -6010,7 +5607,6 @@ pub fn rgba_to_i420(
     Error::check(result, "RGBAToI420")
 }
 
-/// I420 から RGBA への変換
 pub fn i420_to_rgba(
     src: &I420Image<'_>,
     dst: &mut RgbaImageMut<'_>,
@@ -6037,7 +5633,6 @@ pub fn i420_to_rgba(
     Error::check(result, "I420ToRGBA")
 }
 
-/// I422 から RGBA への変換
 pub fn i422_to_rgba(
     src: &I422Image<'_>,
     dst: &mut RgbaImageMut<'_>,
@@ -6064,11 +5659,7 @@ pub fn i422_to_rgba(
     Error::check(result, "I422ToRGBA")
 }
 
-// ============================================================
-// BGRA 変換
-// ============================================================
 
-/// BGRA から ARGB への変換
 pub fn bgra_to_argb(
     src: &BgraImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -6091,7 +5682,6 @@ pub fn bgra_to_argb(
     Error::check(result, "BGRAToARGB")
 }
 
-/// BGRA から I420 への変換
 pub fn bgra_to_i420(
     src: &BgraImage<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -6118,7 +5708,6 @@ pub fn bgra_to_i420(
     Error::check(result, "BGRAToI420")
 }
 
-/// I420 から BGRA への変換
 pub fn i420_to_bgra(
     src: &I420Image<'_>,
     dst: &mut BgraImageMut<'_>,
@@ -6145,7 +5734,6 @@ pub fn i420_to_bgra(
     Error::check(result, "I420ToBGRA")
 }
 
-/// I422 から BGRA への変換
 pub fn i422_to_bgra(
     src: &I422Image<'_>,
     dst: &mut BgraImageMut<'_>,
@@ -6172,7 +5760,6 @@ pub fn i422_to_bgra(
     Error::check(result, "I422ToBGRA")
 }
 
-/// ARGB から BGRA への変換
 pub fn argb_to_bgra(
     src: &ArgbImage<'_>,
     dst: &mut BgraImageMut<'_>,
@@ -6195,11 +5782,7 @@ pub fn argb_to_bgra(
     Error::check(result, "ARGBToBGRA")
 }
 
-// ============================================================
-// RAW 変換
-// ============================================================
 
-/// RAW から ARGB への変換
 pub fn raw_to_argb(
     src: &RawImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -6222,7 +5805,6 @@ pub fn raw_to_argb(
     Error::check(result, "RAWToARGB")
 }
 
-/// RAW から I420 への変換
 pub fn raw_to_i420(
     src: &RawImage<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -6249,7 +5831,6 @@ pub fn raw_to_i420(
     Error::check(result, "RAWToI420")
 }
 
-/// RAW から RGB24 への変換
 pub fn raw_to_rgb24(
     src: &RawImage<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -6272,7 +5853,6 @@ pub fn raw_to_rgb24(
     Error::check(result, "RAWToRGB24")
 }
 
-/// RAW から RGBA への変換
 pub fn raw_to_rgba(
     src: &RawImage<'_>,
     dst: &mut RgbaImageMut<'_>,
@@ -6295,7 +5875,6 @@ pub fn raw_to_rgba(
     Error::check(result, "RAWToRGBA")
 }
 
-/// ARGB から RAW への変換
 pub fn argb_to_raw(
     src: &ArgbImage<'_>,
     dst: &mut RawImageMut<'_>,
@@ -6318,7 +5897,6 @@ pub fn argb_to_raw(
     Error::check(result, "ARGBToRAW")
 }
 
-/// I420 から RAW への変換
 pub fn i420_to_raw(
     src: &I420Image<'_>,
     dst: &mut RawImageMut<'_>,
@@ -6345,7 +5923,6 @@ pub fn i420_to_raw(
     Error::check(result, "I420ToRAW")
 }
 
-/// I422 から RAW への変換
 pub fn i422_to_raw(
     src: &I422Image<'_>,
     dst: &mut RawImageMut<'_>,
@@ -6372,7 +5949,6 @@ pub fn i422_to_raw(
     Error::check(result, "I422ToRAW")
 }
 
-/// I444 から RAW への変換
 pub fn i444_to_raw(
     src: &I444Image<'_>,
     dst: &mut RawImageMut<'_>,
@@ -6399,7 +5975,6 @@ pub fn i444_to_raw(
     Error::check(result, "I444ToRAW")
 }
 
-/// RAW から I444 への変換
 pub fn raw_to_i444(
     src: &RawImage<'_>,
     dst: &mut I444ImageMut<'_>,
@@ -6426,11 +6001,7 @@ pub fn raw_to_i444(
     Error::check(result, "RAWToI444")
 }
 
-// ============================================================
-// RGB565 変換
-// ============================================================
 
-/// RGB565 から ARGB への変換
 pub fn rgb565_to_argb(
     src: &Rgb565Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -6453,7 +6024,6 @@ pub fn rgb565_to_argb(
     Error::check(result, "RGB565ToARGB")
 }
 
-/// RGB565 から I420 への変換
 pub fn rgb565_to_i420(
     src: &Rgb565Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -6480,7 +6050,6 @@ pub fn rgb565_to_i420(
     Error::check(result, "RGB565ToI420")
 }
 
-/// ARGB から RGB565 への変換
 pub fn argb_to_rgb565(
     src: &ArgbImage<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -6503,9 +6072,6 @@ pub fn argb_to_rgb565(
     Error::check(result, "ARGBToRGB565")
 }
 
-/// ARGB から RGB565 へのディザリング付き変換
-///
-/// dither4x4 は 4x4 のディザリングテーブル (16 バイト)。
 pub fn argb_to_rgb565_dither(
     src: &ArgbImage<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -6530,7 +6096,6 @@ pub fn argb_to_rgb565_dither(
     Error::check(result, "ARGBToRGB565Dither")
 }
 
-/// I420 から RGB565 への変換
 pub fn i420_to_rgb565(
     src: &I420Image<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -6557,7 +6122,6 @@ pub fn i420_to_rgb565(
     Error::check(result, "I420ToRGB565")
 }
 
-/// I422 (8bit) から RGB565 への変換
 pub fn i422_to_rgb565(
     src: &I422Image<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -6584,9 +6148,6 @@ pub fn i422_to_rgb565(
     Error::check(result, "I422ToRGB565")
 }
 
-/// I420 から RGB565 へのディザリング付き変換
-///
-/// dither4x4 は 4x4 のディザリングテーブル (16 バイト)。
 pub fn i420_to_rgb565_dither(
     src: &I420Image<'_>,
     dst: &mut Rgb565ImageMut<'_>,
@@ -6615,11 +6176,7 @@ pub fn i420_to_rgb565_dither(
     Error::check(result, "I420ToRGB565Dither")
 }
 
-// ============================================================
-// ARGB1555 変換
-// ============================================================
 
-/// ARGB1555 から ARGB への変換
 pub fn argb1555_to_argb(
     src: &Argb1555Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -6642,7 +6199,6 @@ pub fn argb1555_to_argb(
     Error::check(result, "ARGB1555ToARGB")
 }
 
-/// ARGB1555 から I420 への変換
 pub fn argb1555_to_i420(
     src: &Argb1555Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -6669,7 +6225,6 @@ pub fn argb1555_to_i420(
     Error::check(result, "ARGB1555ToI420")
 }
 
-/// ARGB から ARGB1555 への変換
 pub fn argb_to_argb1555(
     src: &ArgbImage<'_>,
     dst: &mut Argb1555ImageMut<'_>,
@@ -6692,7 +6247,6 @@ pub fn argb_to_argb1555(
     Error::check(result, "ARGBToARGB1555")
 }
 
-/// I420 から ARGB1555 への変換
 pub fn i420_to_argb1555(
     src: &I420Image<'_>,
     dst: &mut Argb1555ImageMut<'_>,
@@ -6719,11 +6273,7 @@ pub fn i420_to_argb1555(
     Error::check(result, "I420ToARGB1555")
 }
 
-// ============================================================
-// ARGB4444 変換
-// ============================================================
 
-/// ARGB4444 から ARGB への変換
 pub fn argb4444_to_argb(
     src: &Argb4444Image<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -6746,7 +6296,6 @@ pub fn argb4444_to_argb(
     Error::check(result, "ARGB4444ToARGB")
 }
 
-/// ARGB4444 から I420 への変換
 pub fn argb4444_to_i420(
     src: &Argb4444Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -6773,7 +6322,6 @@ pub fn argb4444_to_i420(
     Error::check(result, "ARGB4444ToI420")
 }
 
-/// ARGB から ARGB4444 への変換
 pub fn argb_to_argb4444(
     src: &ArgbImage<'_>,
     dst: &mut Argb4444ImageMut<'_>,
@@ -6796,7 +6344,6 @@ pub fn argb_to_argb4444(
     Error::check(result, "ARGBToARGB4444")
 }
 
-/// I420 から ARGB4444 への変換
 pub fn i420_to_argb4444(
     src: &I420Image<'_>,
     dst: &mut Argb4444ImageMut<'_>,
@@ -6823,19 +6370,7 @@ pub fn i420_to_argb4444(
     Error::check(result, "I420ToARGB4444")
 }
 
-// ============================================================
-// MJPEG (Motion JPEG, libjpeg-turbo)
-// ============================================================
-//
-// MJPEG は可変長の JPEG 圧縮データなので、入力は `&[u8]` で受ける。
-// 本クレートではスケーリングは無効化し、`size` (= dst のサイズ) を
-// `MJPGTo*` の src_width/src_height/dst_width/dst_height 全てに同値で渡す。
-// JPEG ヘッダの実サイズと `size` が不一致な場合は libyuv 側がエラーを返す。
 
-/// MJPEG 入力に対する共通の入力検証
-///
-/// libyuv の `MJPGTo*` を呼ぶ前に、`src` の長さ・`size` の値を `c_int` 範囲で受け、
-/// 空入力・ゼロサイズを早期にエラーにする。
 fn validate_mjpeg_input(src: &[u8], size: ImageSize, function: &'static str) -> Result<(), Error> {
     if src.is_empty() {
         return Err(Error::with_reason(-1, function, "src is empty"));
@@ -6853,10 +6388,6 @@ fn validate_mjpeg_input(src: &[u8], size: ImageSize, function: &'static str) -> 
     Ok(())
 }
 
-/// MJPEG 圧縮データから画像サイズを取得する。
-///
-/// JPEG SOF マーカーをパースし、元画像の幅と高さを返す。`MJPGTo*` 系の関数を呼ぶ前に、
-/// 正しい `ImageSize` を取得する用途で使う。
 pub fn mjpeg_size(src: &[u8]) -> Result<ImageSize, Error> {
     if src.is_empty() {
         return Err(Error::with_reason(-1, "MJPGSize", "src is empty"));
@@ -6876,7 +6407,6 @@ pub fn mjpeg_size(src: &[u8]) -> Result<ImageSize, Error> {
 
     Error::check(result, "MJPGSize")?;
 
-    // libyuv は壊れた JPEG に対しても 0 を返すことがあるので、戻り値の範囲も追加で確認する
     if width <= 0 || height <= 0 {
         return Err(Error::with_reason(
             -1,
@@ -6887,16 +6417,10 @@ pub fn mjpeg_size(src: &[u8]) -> Result<ImageSize, Error> {
     Ok(ImageSize::new(width as usize, height as usize))
 }
 
-/// MJPEG 圧縮データから I420 へデコードする (スケーリング非対応)。
-///
-/// `size` には `mjpeg_size(src)` で取得した値を渡す。JPEG ヘッダの実サイズと
-/// 異なる `size` が渡されたときは libyuv の `MJPGToI420` がエラーを返す。
 pub fn mjpeg_to_i420(src: &[u8], dst: &mut I420ImageMut<'_>, size: ImageSize) -> Result<(), Error> {
     validate_mjpeg_input(src, size, "MJPGToI420")?;
     dst.validate(size, "MJPGToI420")?;
 
-    // libyuv の MJPGTo* は src_width / src_height / dst_width / dst_height を取るが、
-    // スケーリング無効化のため 4 つすべてに同じ width / height を渡す
     let w = size.width as c_int;
     let h = size.height as c_int;
     let result = unsafe {
@@ -6919,7 +6443,6 @@ pub fn mjpeg_to_i420(src: &[u8], dst: &mut I420ImageMut<'_>, size: ImageSize) ->
     Error::check(result, "MJPGToI420")
 }
 
-/// MJPEG 圧縮データから NV12 へデコードする (スケーリング非対応)。
 pub fn mjpeg_to_nv12(src: &[u8], dst: &mut Nv12ImageMut<'_>, size: ImageSize) -> Result<(), Error> {
     validate_mjpeg_input(src, size, "MJPGToNV12")?;
     dst.validate(size, "MJPGToNV12")?;
@@ -6944,7 +6467,6 @@ pub fn mjpeg_to_nv12(src: &[u8], dst: &mut Nv12ImageMut<'_>, size: ImageSize) ->
     Error::check(result, "MJPGToNV12")
 }
 
-/// MJPEG 圧縮データから NV21 へデコードする (スケーリング非対応)。
 pub fn mjpeg_to_nv21(src: &[u8], dst: &mut Nv21ImageMut<'_>, size: ImageSize) -> Result<(), Error> {
     validate_mjpeg_input(src, size, "MJPGToNV21")?;
     dst.validate(size, "MJPGToNV21")?;
@@ -6969,7 +6491,6 @@ pub fn mjpeg_to_nv21(src: &[u8], dst: &mut Nv21ImageMut<'_>, size: ImageSize) ->
     Error::check(result, "MJPGToNV21")
 }
 
-/// MJPEG 圧縮データから ARGB へデコードする (スケーリング非対応)。
 pub fn mjpeg_to_argb(src: &[u8], dst: &mut ArgbImageMut<'_>, size: ImageSize) -> Result<(), Error> {
     validate_mjpeg_input(src, size, "MJPGToARGB")?;
     dst.validate(size, "MJPGToARGB")?;

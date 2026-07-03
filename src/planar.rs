@@ -1,4 +1,3 @@
-//! プレーン操作関数
 #![allow(clippy::too_many_arguments)]
 
 use std::ffi::c_int;
@@ -8,11 +7,7 @@ use crate::{
     Nv12Image, Nv12ImageMut, Rgb24Image, Rgb24ImageMut, checked_buf_size, require_c_int, sys,
 };
 
-// ============================================================
-// プレーンのコピーと塗りつぶし
-// ============================================================
 
-/// プレーンのコピー
 pub fn copy_plane(
     src: &[u8],
     src_stride: usize,
@@ -20,7 +15,6 @@ pub fn copy_plane(
     dst_stride: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "CopyPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "CopyPlane", "height exceeds c_int range")?;
     require_c_int(src_stride, "CopyPlane", "source stride exceeds c_int range")?;
@@ -30,7 +24,6 @@ pub fn copy_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -46,8 +39,6 @@ pub fn copy_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
-    // CopyPlane は (height-1)*stride + width バイト必要
     let src_required_size = if size.height > 0 {
         (size.height - 1)
             .checked_mul(src_stride)
@@ -97,19 +88,16 @@ pub fn copy_plane(
     Ok(())
 }
 
-/// プレーンを指定値で塗りつぶし
 pub fn set_plane(
     dst: &mut [u8],
     dst_stride: usize,
     size: ImageSize,
     value: u8,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "SetPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "SetPlane", "height exceeds c_int range")?;
     require_c_int(dst_stride, "SetPlane", "stride exceeds c_int range")?;
 
-    // stride >= width チェック
     if dst_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -118,7 +106,6 @@ pub fn set_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let dst_size = checked_buf_size(dst_stride, size.height, "SetPlane", "buffer size overflow")?;
 
     if dst.len() < dst_size {
@@ -142,7 +129,6 @@ pub fn set_plane(
     Ok(())
 }
 
-/// I400 (グレースケール) 画像のコピー
 pub fn i400_copy(
     src: &I400Image<'_>,
     dst: &mut I400ImageMut<'_>,
@@ -165,11 +151,7 @@ pub fn i400_copy(
     Error::check(result, "I400Copy")
 }
 
-// ============================================================
-// UV プレーンの分割・結合
-// ============================================================
 
-/// インターリーブ UV プレーンを U と V に分割する
 pub fn split_uv_plane(
     src_uv: &[u8],
     src_stride_uv: usize,
@@ -179,7 +161,6 @@ pub fn split_uv_plane(
     dst_stride_v: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "SplitUVPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "SplitUVPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -198,8 +179,6 @@ pub fn split_uv_plane(
         "destination V stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src_uv はインターリーブなので 1 行あたり width * 2 バイト必要
     let uv_row_bytes = size
         .width
         .checked_mul(2)
@@ -226,7 +205,6 @@ pub fn split_uv_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride_uv,
         size.height,
@@ -284,7 +262,6 @@ pub fn split_uv_plane(
     Ok(())
 }
 
-/// 個別の U と V プレーンをインターリーブ UV に結合する
 pub fn merge_uv_plane(
     src_u: &[u8],
     src_stride_u: usize,
@@ -294,7 +271,6 @@ pub fn merge_uv_plane(
     dst_stride_uv: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "MergeUVPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "MergeUVPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -313,8 +289,6 @@ pub fn merge_uv_plane(
         "destination UV stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src_u/v は 1 行あたり width バイト必要
     if src_stride_u < size.width {
         return Err(Error::with_reason(
             -1,
@@ -329,7 +303,6 @@ pub fn merge_uv_plane(
             "source V stride smaller than width",
         ));
     }
-    // dst_uv はインターリーブなので 1 行あたり width * 2 バイト必要
     let uv_row_bytes = size
         .width
         .checked_mul(2)
@@ -342,7 +315,6 @@ pub fn merge_uv_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_u_size = checked_buf_size(
         src_stride_u,
         size.height,
@@ -400,7 +372,6 @@ pub fn merge_uv_plane(
     Ok(())
 }
 
-/// UV プレーンの U と V を入れ替える
 pub fn swap_uv_plane(
     src_uv: &[u8],
     src_stride_uv: usize,
@@ -408,7 +379,6 @@ pub fn swap_uv_plane(
     dst_stride_vu: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "SwapUVPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "SwapUVPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -422,8 +392,6 @@ pub fn swap_uv_plane(
         "destination VU stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src/dst は UV インターリーブなので 1 行あたり width * 2 バイト必要
     let uv_row_bytes = size
         .width
         .checked_mul(2)
@@ -443,7 +411,6 @@ pub fn swap_uv_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride_uv,
         size.height,
@@ -486,15 +453,7 @@ pub fn swap_uv_plane(
     Ok(())
 }
 
-// ============================================================
-// RGB プレーンの分割・結合
-// ============================================================
 
-/// RGB プレーンを R, G, B に分割する
-///
-/// width は 32 の倍数である必要がある。
-/// libyuv 内部の AVX2 端数処理 (ANY13 マクロ) にバッファオーバーフローのバグがあるため、
-/// 32 の倍数以外の width はサポートしない。
 pub fn split_rgb_plane(
     src: &Rgb24Image<'_>,
     dst_r: &mut [u8],
@@ -513,7 +472,6 @@ pub fn split_rgb_plane(
         ));
     }
 
-    // c_int 範囲チェック（width/height は src.validate 内でもチェックされるが、dst 用 stride はここで確認）
     require_c_int(
         dst_stride_r,
         "SplitRGBPlane",
@@ -532,7 +490,6 @@ pub fn split_rgb_plane(
 
     src.validate(size, "SplitRGBPlane")?;
 
-    // stride >= width チェック
     if dst_stride_r < size.width {
         return Err(Error::with_reason(
             -1,
@@ -555,7 +512,6 @@ pub fn split_rgb_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let dst_r_size = checked_buf_size(
         dst_stride_r,
         size.height,
@@ -615,7 +571,6 @@ pub fn split_rgb_plane(
     Ok(())
 }
 
-/// R, G, B プレーンを RGB に結合する
 pub fn merge_rgb_plane(
     src_r: &[u8],
     src_stride_r: usize,
@@ -626,7 +581,6 @@ pub fn merge_rgb_plane(
     dst: &mut Rgb24ImageMut<'_>,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック（width/height は dst.validate 内でもチェックされるが、src 用 stride はここで確認）
     require_c_int(
         src_stride_r,
         "MergeRGBPlane",
@@ -643,7 +597,6 @@ pub fn merge_rgb_plane(
         "source B stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride_r < size.width {
         return Err(Error::with_reason(
             -1,
@@ -666,7 +619,6 @@ pub fn merge_rgb_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_r_size = checked_buf_size(
         src_stride_r,
         size.height,
@@ -727,11 +679,7 @@ pub fn merge_rgb_plane(
     Ok(())
 }
 
-// ============================================================
-// ミラー（左右反転）
-// ============================================================
 
-/// I400 (グレースケール) 画像の左右反転
 pub fn i400_mirror(
     src: &I400Image<'_>,
     dst: &mut I400ImageMut<'_>,
@@ -754,7 +702,6 @@ pub fn i400_mirror(
     Error::check(result, "I400Mirror")
 }
 
-/// I420 画像の左右反転
 pub fn i420_mirror(
     src: &I420Image<'_>,
     dst: &mut I420ImageMut<'_>,
@@ -785,7 +732,6 @@ pub fn i420_mirror(
     Error::check(result, "I420Mirror")
 }
 
-/// NV12 画像の左右反転
 pub fn nv12_mirror(
     src: &Nv12Image<'_>,
     dst: &mut Nv12ImageMut<'_>,
@@ -812,7 +758,6 @@ pub fn nv12_mirror(
     Error::check(result, "NV12Mirror")
 }
 
-/// ARGB 画像の左右反転
 pub fn argb_mirror(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -835,7 +780,6 @@ pub fn argb_mirror(
     Error::check(result, "ARGBMirror")
 }
 
-/// RGB24 画像の左右反転
 pub fn rgb24_mirror(
     src: &Rgb24Image<'_>,
     dst: &mut Rgb24ImageMut<'_>,
@@ -858,7 +802,6 @@ pub fn rgb24_mirror(
     Error::check(result, "RGB24Mirror")
 }
 
-/// 単一プレーンの左右反転
 pub fn mirror_plane(
     src: &[u8],
     src_stride: usize,
@@ -878,13 +821,7 @@ pub fn mirror_plane(
     };
 }
 
-// ============================================================
-// ブレンド
-// ============================================================
 
-/// I420 画像のアルファブレンド
-///
-/// dst = src0 * alpha + src1 * (1 - alpha)
 pub fn i420_blend(
     src0: &I420Image<'_>,
     src1: &I420Image<'_>,
@@ -897,14 +834,12 @@ pub fn i420_blend(
     src1.validate(size, "I420Blend")?;
     dst.validate(size, "I420Blend")?;
 
-    // alpha バッファの c_int 範囲チェック
     require_c_int(
         alpha_stride,
         "I420Blend",
         "alpha stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if alpha_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -913,7 +848,6 @@ pub fn i420_blend(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let alpha_size = checked_buf_size(
         alpha_stride,
         size.height,
@@ -959,9 +893,6 @@ pub fn i420_blend(
     Error::check(result, "I420Blend")
 }
 
-/// ARGB 画像のアルファブレンド
-///
-/// dst = src0 * src0.alpha + src1 * (1 - src0.alpha)
 pub fn argb_blend(
     src0: &ArgbImage<'_>,
     src1: &ArgbImage<'_>,
@@ -988,9 +919,6 @@ pub fn argb_blend(
     Error::check(result, "ARGBBlend")
 }
 
-/// 単一プレーンのブレンド
-///
-/// dst = src0 * alpha / 256 + src1 * (256 - alpha) / 256
 pub fn blend_plane(
     src0: &[u8],
     src0_stride: usize,
@@ -1002,7 +930,6 @@ pub fn blend_plane(
     dst_stride: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "BlendPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "BlendPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -1026,7 +953,6 @@ pub fn blend_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src0_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -1056,7 +982,6 @@ pub fn blend_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src0_size = checked_buf_size(
         src0_stride,
         size.height,
@@ -1129,13 +1054,7 @@ pub fn blend_plane(
     Error::check(result, "BlendPlane")
 }
 
-// ============================================================
-// プレーン補間
-// ============================================================
 
-/// 2 つのプレーンを補間する
-///
-/// interpolation: 0 なら src0、255 なら src1、128 なら半々
 pub fn interpolate_plane(
     src0: &[u8],
     src0_stride: usize,
@@ -1146,7 +1065,6 @@ pub fn interpolate_plane(
     size: ImageSize,
     interpolation: u8,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "InterpolatePlane", "width exceeds c_int range")?;
     require_c_int(
         size.height,
@@ -1169,7 +1087,6 @@ pub fn interpolate_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src0_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -1192,7 +1109,6 @@ pub fn interpolate_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src0_size = checked_buf_size(
         src0_stride,
         size.height,
@@ -1251,11 +1167,7 @@ pub fn interpolate_plane(
     Ok(())
 }
 
-// ============================================================
-// ARGB 加工
-// ============================================================
 
-/// ARGB 画像のアルファ値を事前乗算する（プリマルチプライドアルファ）
 pub fn argb_attenuate(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1278,7 +1190,6 @@ pub fn argb_attenuate(
     Error::check(result, "ARGBAttenuate")
 }
 
-/// ARGB 画像の事前乗算アルファを元に戻す
 pub fn argb_unattenuate(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1301,9 +1212,6 @@ pub fn argb_unattenuate(
     Error::check(result, "ARGBUnattenuate")
 }
 
-/// ARGB 画像の色を指定色で暗くする（シェーディング）
-///
-/// `shade_value` は ARGB 形式の u32 で、各チャンネルの乗算値を指定する
 pub fn argb_shade(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1328,7 +1236,6 @@ pub fn argb_shade(
     Error::check(result, "ARGBShade")
 }
 
-/// ARGB 画像をグレースケールに変換する（インプレース可能）
 pub fn argb_gray(dst: &mut ArgbImageMut<'_>, size: ImageSize) -> Result<(), Error> {
     dst.validate(size, "ARGBGray")?;
 
@@ -1346,7 +1253,6 @@ pub fn argb_gray(dst: &mut ArgbImageMut<'_>, size: ImageSize) -> Result<(), Erro
     Error::check(result, "ARGBGray")
 }
 
-/// ARGB 画像にセピア調の効果を適用する（インプレース可能）
 pub fn argb_sepia(dst: &mut ArgbImageMut<'_>, size: ImageSize) -> Result<(), Error> {
     dst.validate(size, "ARGBSepia")?;
 
@@ -1364,11 +1270,7 @@ pub fn argb_sepia(dst: &mut ArgbImageMut<'_>, size: ImageSize) -> Result<(), Err
     Error::check(result, "ARGBSepia")
 }
 
-// ============================================================
-// I420 矩形塗りつぶし
-// ============================================================
 
-/// I420 画像に矩形を描画する
 pub fn i420_rect(
     dst: &mut I420ImageMut<'_>,
     size: ImageSize,
@@ -1381,12 +1283,10 @@ pub fn i420_rect(
     value_v: u8,
 ) -> Result<(), Error> {
     dst.validate(size, "I420Rect")?;
-    // 矩形パラメータの c_int 範囲チェック
     require_c_int(x, "I420Rect", "x exceeds c_int range")?;
     require_c_int(y, "I420Rect", "y exceeds c_int range")?;
     require_c_int(rect_width, "I420Rect", "rect_width exceeds c_int range")?;
     require_c_int(rect_height, "I420Rect", "rect_height exceeds c_int range")?;
-    // 矩形が画像境界内に収まることを検証する
     if x.checked_add(rect_width)
         .is_none_or(|right| right > size.width)
     {
@@ -1427,7 +1327,6 @@ pub fn i420_rect(
     Error::check(result, "I420Rect")
 }
 
-/// ARGB 画像に矩形を描画する
 pub fn argb_rect(
     dst: &mut ArgbImageMut<'_>,
     size: ImageSize,
@@ -1438,12 +1337,10 @@ pub fn argb_rect(
     argb_color: u32,
 ) -> Result<(), Error> {
     dst.validate(size, "ARGBRect")?;
-    // 矩形パラメータの c_int 範囲チェック
     require_c_int(x, "ARGBRect", "x exceeds c_int range")?;
     require_c_int(y, "ARGBRect", "y exceeds c_int range")?;
     require_c_int(rect_width, "ARGBRect", "rect_width exceeds c_int range")?;
     require_c_int(rect_height, "ARGBRect", "rect_height exceeds c_int range")?;
-    // 矩形が画像境界内に収まることを検証する
     if x.checked_add(rect_width)
         .is_none_or(|right| right > size.width)
     {
@@ -1478,13 +1375,7 @@ pub fn argb_rect(
     Error::check(result, "ARGBRect")
 }
 
-// ============================================================
-// I420 / ARGB 補間
-// ============================================================
 
-/// 2 つの I420 画像を補間する
-///
-/// `interpolation`: 0 なら src0、255 なら src1、128 なら半々
 pub fn i420_interpolate(
     src0: &I420Image<'_>,
     src1: &I420Image<'_>,
@@ -1525,9 +1416,6 @@ pub fn i420_interpolate(
     Error::check(result, "I420Interpolate")
 }
 
-/// 2 つの ARGB 画像を補間する
-///
-/// `interpolation`: 0 なら src0、255 なら src1、128 なら半々
 pub fn argb_interpolate(
     src0: &ArgbImage<'_>,
     src1: &ArgbImage<'_>,
@@ -1556,9 +1444,6 @@ pub fn argb_interpolate(
     Error::check(result, "ARGBInterpolate")
 }
 
-/// 2 つの 16bit プレーンを補間する
-///
-/// `interpolation`: 0 なら src0、255 なら src1、128 なら半々
 pub fn interpolate_plane_16(
     src0: &[u16],
     src0_stride: usize,
@@ -1609,11 +1494,7 @@ pub fn interpolate_plane_16(
     Ok(())
 }
 
-// ============================================================
-// エッジ検出（Sobel フィルタ）
-// ============================================================
 
-/// ARGB 画像に Sobel エッジ検出フィルタを適用する
 pub fn argb_sobel(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1636,7 +1517,6 @@ pub fn argb_sobel(
     Error::check(result, "ARGBSobel")
 }
 
-/// ARGB 画像に Sobel エッジ検出フィルタを適用し、結果をプレーンに出力する
 pub fn argb_sobel_to_plane(
     src: &ArgbImage<'_>,
     dst: &mut [u8],
@@ -1684,7 +1564,6 @@ pub fn argb_sobel_to_plane(
     Error::check(result, "ARGBSobelToPlane")
 }
 
-/// ARGB 画像に Sobel XY エッジ検出フィルタを適用する
 pub fn argb_sobel_xy(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1707,13 +1586,7 @@ pub fn argb_sobel_xy(
     Error::check(result, "ARGBSobelXY")
 }
 
-// ============================================================
-// ARGB カラー変換・行列演算
-// ============================================================
 
-/// ARGB 画像にカラーマトリックスを適用する
-///
-/// `matrix_argb` は 4x4 の変換行列（行優先、16 要素）
 pub fn argb_color_matrix(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1738,9 +1611,6 @@ pub fn argb_color_matrix(
     Error::check(result, "ARGBColorMatrix")
 }
 
-/// RGB カラーマトリックスをインプレースで適用する
-///
-/// `matrix_rgb` は 3x3 の変換行列（9 要素）
 pub fn rgb_color_matrix(
     dst: &mut ArgbImageMut<'_>,
     size: ImageSize,
@@ -1763,9 +1633,6 @@ pub fn rgb_color_matrix(
     Error::check(result, "RGBColorMatrix")
 }
 
-/// ARGB 画像に多項式変換を適用する
-///
-/// `poly` は各チャンネルに対する 4 次多項式の係数（最低 16 要素）
 pub fn argb_polynomial(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1797,11 +1664,7 @@ pub fn argb_polynomial(
     Error::check(result, "ARGBPolynomial")
 }
 
-// ============================================================
-// ARGB 算術演算
-// ============================================================
 
-/// 2 つの ARGB 画像をピクセル単位で加算する
 pub fn argb_add(
     src0: &ArgbImage<'_>,
     src1: &ArgbImage<'_>,
@@ -1828,7 +1691,6 @@ pub fn argb_add(
     Error::check(result, "ARGBAdd")
 }
 
-/// 2 つの ARGB 画像をピクセル単位で減算する
 pub fn argb_subtract(
     src0: &ArgbImage<'_>,
     src1: &ArgbImage<'_>,
@@ -1855,7 +1717,6 @@ pub fn argb_subtract(
     Error::check(result, "ARGBSubtract")
 }
 
-/// 2 つの ARGB 画像をピクセル単位で乗算する
 pub fn argb_multiply(
     src0: &ArgbImage<'_>,
     src1: &ArgbImage<'_>,
@@ -1882,14 +1743,7 @@ pub fn argb_multiply(
     Error::check(result, "ARGBMultiply")
 }
 
-// ============================================================
-// ARGB ブラー・累積和
-// ============================================================
 
-/// ARGB 画像にボックスブラーを適用する
-///
-/// `cumsum` は累積和計算用のバッファ。`stride32_cumsum` は i32 単位のストライド。
-/// `radius` はブラーの半径。
 pub fn argb_blur(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -1905,7 +1759,6 @@ pub fn argb_blur(
         "ARGBBlur",
         "cumsum stride exceeds c_int range",
     )?;
-    // cumsum は i32 要素で 1 行あたり width * 4 要素必要 (ARGB の各チャンネル分)
     let min_cumsum_stride = size
         .width
         .checked_mul(4)
@@ -1948,7 +1801,6 @@ pub fn argb_blur(
     Error::check(result, "ARGBBlur")
 }
 
-/// ARGB 画像の累積和を計算する
 pub fn argb_compute_cumulative_sum(
     src: &ArgbImage<'_>,
     dst_cumsum: &mut [i32],
@@ -1961,7 +1813,6 @@ pub fn argb_compute_cumulative_sum(
         "ARGBComputeCumulativeSum",
         "cumsum stride exceeds c_int range",
     )?;
-    // cumsum は i32 要素で 1 行あたり width * 4 要素必要
     let min_cumsum_stride = size
         .width
         .checked_mul(4)
@@ -2001,11 +1852,7 @@ pub fn argb_compute_cumulative_sum(
     Error::check(result, "ARGBComputeCumulativeSum")
 }
 
-// ============================================================
-// ARGB グレースケール・量子化・色テーブル
-// ============================================================
 
-/// ARGB 画像をグレースケールに変換する（src と dst が別）
 pub fn argb_gray_to(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2028,10 +1875,6 @@ pub fn argb_gray_to(
     Error::check(result, "ARGBGrayTo")
 }
 
-/// ARGB 画像をインプレースで量子化する
-///
-/// `scale` は量子化スケール、`interval_size` は量子化間隔、
-/// `interval_offset` は量子化オフセット
 pub fn argb_quantize(
     dst: &mut ArgbImageMut<'_>,
     size: ImageSize,
@@ -2058,9 +1901,6 @@ pub fn argb_quantize(
     Error::check(result, "ARGBQuantize")
 }
 
-/// ARGB 画像に輝度ベースのカラーテーブルを適用する
-///
-/// `luma` は 256 * 4 要素のルックアップテーブル
 pub fn argb_luma_color_table(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2092,9 +1932,6 @@ pub fn argb_luma_color_table(
     Error::check(result, "ARGBLumaColorTable")
 }
 
-/// ARGB 画像にカラーテーブルをインプレースで適用する
-///
-/// `table_argb` は 256 * 4 要素のルックアップテーブル
 pub fn argb_color_table(
     dst: &mut ArgbImageMut<'_>,
     size: ImageSize,
@@ -2117,9 +1954,6 @@ pub fn argb_color_table(
     Error::check(result, "ARGBColorTable")
 }
 
-/// RGB チャンネルにカラーテーブルをインプレースで適用する
-///
-/// `table_argb` は 256 * 4 要素のルックアップテーブル
 pub fn rgb_color_table(
     dst: &mut ArgbImageMut<'_>,
     size: ImageSize,
@@ -2142,13 +1976,7 @@ pub fn rgb_color_table(
     Error::check(result, "RGBColorTable")
 }
 
-// ============================================================
-// ARGB チャンネル操作
-// ============================================================
 
-/// ARGB 画像のチャンネルをシャッフルする
-///
-/// `shuffler` は出力チャンネルの並び順を指定する 4 要素の配列
 pub fn argb_shuffle(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2173,7 +2001,6 @@ pub fn argb_shuffle(
     Error::check(result, "ARGBShuffle")
 }
 
-/// ARGB 画像からアルファチャンネルをプレーンとして抽出する
 pub fn argb_extract_alpha(
     src: &ArgbImage<'_>,
     dst: &mut [u8],
@@ -2221,7 +2048,6 @@ pub fn argb_extract_alpha(
     Error::check(result, "ARGBExtractAlpha")
 }
 
-/// ARGB 画像のアルファチャンネルのみをコピーする
 pub fn argb_copy_alpha(
     src: &ArgbImage<'_>,
     dst: &mut ArgbImageMut<'_>,
@@ -2244,7 +2070,6 @@ pub fn argb_copy_alpha(
     Error::check(result, "ARGBCopyAlpha")
 }
 
-/// Y プレーンの値を ARGB 画像のアルファチャンネルにコピーする
 pub fn argb_copy_y_to_alpha(
     src_y: &[u8],
     src_stride_y: usize,
@@ -2298,13 +2123,7 @@ pub fn argb_copy_y_to_alpha(
     Error::check(result, "ARGBCopyYToAlpha")
 }
 
-// ============================================================
-// ARGB フォーマット検出
-// ============================================================
 
-/// ARGB 画像のアルファチャンネルの値からフォーマットを検出する
-///
-/// 戻り値は検出されたフォーマットを表す u32
 pub fn argb_detect(src: &ArgbImage<'_>, size: ImageSize) -> Result<u32, Error> {
     src.validate(size, "ARGBDetect")?;
 
@@ -2320,11 +2139,7 @@ pub fn argb_detect(src: &ArgbImage<'_>, size: ImageSize) -> Result<u32, Error> {
     Ok(result)
 }
 
-// ============================================================
-// 16bit プレーンのコピー・分割・結合
-// ============================================================
 
-/// 16bit プレーンのコピー
 pub fn copy_plane_16(
     src: &[u16],
     src_stride: usize,
@@ -2332,7 +2147,6 @@ pub fn copy_plane_16(
     dst_stride: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "CopyPlane_16", "width exceeds c_int range")?;
     require_c_int(size.height, "CopyPlane_16", "height exceeds c_int range")?;
     require_c_int(
@@ -2346,7 +2160,6 @@ pub fn copy_plane_16(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック（要素単位）
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -2362,8 +2175,6 @@ pub fn copy_plane_16(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
-    // CopyPlane_16 は (height-1)*stride + width 要素必要
     let src_required = if size.height > 0 {
         (size.height - 1)
             .checked_mul(src_stride)
@@ -2412,7 +2223,6 @@ pub fn copy_plane_16(
     Ok(())
 }
 
-/// 16bit U/V プレーンをインターリーブ UV に結合する
 pub fn merge_uv_plane_16(
     src_u: &[u16],
     src_stride_u: usize,
@@ -2423,7 +2233,6 @@ pub fn merge_uv_plane_16(
     size: ImageSize,
     depth: i32,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "MergeUVPlane_16", "width exceeds c_int range")?;
     require_c_int(size.height, "MergeUVPlane_16", "height exceeds c_int range")?;
     require_c_int(
@@ -2442,8 +2251,6 @@ pub fn merge_uv_plane_16(
         "destination UV stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック（要素単位）
-    // src_u/v は 1 行あたり width 要素必要
     if src_stride_u < size.width {
         return Err(Error::with_reason(
             -1,
@@ -2458,7 +2265,6 @@ pub fn merge_uv_plane_16(
             "source V stride smaller than width",
         ));
     }
-    // dst_uv はインターリーブなので 1 行あたり width * 2 要素必要
     let uv_row_elems = size
         .width
         .checked_mul(2)
@@ -2471,7 +2277,6 @@ pub fn merge_uv_plane_16(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_u_size = checked_buf_size(
         src_stride_u,
         size.height,
@@ -2530,7 +2335,6 @@ pub fn merge_uv_plane_16(
     Ok(())
 }
 
-/// 16bit インターリーブ UV プレーンを U と V に分割する
 pub fn split_uv_plane_16(
     src_uv: &[u16],
     src_stride_uv: usize,
@@ -2541,7 +2345,6 @@ pub fn split_uv_plane_16(
     size: ImageSize,
     depth: i32,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "SplitUVPlane_16", "width exceeds c_int range")?;
     require_c_int(size.height, "SplitUVPlane_16", "height exceeds c_int range")?;
     require_c_int(
@@ -2560,8 +2363,6 @@ pub fn split_uv_plane_16(
         "destination V stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック（要素単位）
-    // src_uv はインターリーブなので 1 行あたり width * 2 要素必要
     let uv_row_elems = size
         .width
         .checked_mul(2)
@@ -2573,7 +2374,6 @@ pub fn split_uv_plane_16(
             "source UV stride smaller than width * 2",
         ));
     }
-    // dst_u/v は 1 行あたり width 要素必要
     if dst_stride_u < size.width {
         return Err(Error::with_reason(
             -1,
@@ -2589,7 +2389,6 @@ pub fn split_uv_plane_16(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride_uv,
         size.height,
@@ -2648,11 +2447,7 @@ pub fn split_uv_plane_16(
     Ok(())
 }
 
-// ============================================================
-// ARGB プレーンの分割・結合
-// ============================================================
 
-/// R, G, B, A プレーンを ARGB に結合する
 pub fn merge_argb_plane(
     src_r: &[u8],
     src_stride_r: usize,
@@ -2666,7 +2461,6 @@ pub fn merge_argb_plane(
     dst_stride_argb: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "MergeARGBPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "MergeARGBPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -2695,8 +2489,6 @@ pub fn merge_argb_plane(
         "destination ARGB stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src_r/g/b/a は 1 行あたり width バイト必要
     if src_stride_r < size.width {
         return Err(Error::with_reason(
             -1,
@@ -2725,7 +2517,6 @@ pub fn merge_argb_plane(
             "source A stride smaller than width",
         ));
     }
-    // dst_argb は ARGB なので 1 行あたり width * 4 バイト必要
     let argb_row_bytes = size
         .width
         .checked_mul(4)
@@ -2738,7 +2529,6 @@ pub fn merge_argb_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_r_size = checked_buf_size(
         src_stride_r,
         size.height,
@@ -2826,7 +2616,6 @@ pub fn merge_argb_plane(
     Ok(())
 }
 
-/// ARGB を R, G, B, A プレーンに分割する
 pub fn split_argb_plane(
     src_argb: &[u8],
     src_stride_argb: usize,
@@ -2840,7 +2629,6 @@ pub fn split_argb_plane(
     dst_stride_a: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "SplitARGBPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "SplitARGBPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -2869,8 +2657,6 @@ pub fn split_argb_plane(
         "destination A stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src_argb は ARGB なので 1 行あたり width * 4 バイト必要
     let argb_row_bytes = size
         .width
         .checked_mul(4)
@@ -2882,7 +2668,6 @@ pub fn split_argb_plane(
             "source ARGB stride smaller than width * 4",
         ));
     }
-    // dst_r/g/b/a は 1 行あたり width バイト必要
     if dst_stride_r < size.width {
         return Err(Error::with_reason(
             -1,
@@ -2912,7 +2697,6 @@ pub fn split_argb_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride_argb,
         size.height,
@@ -3000,7 +2784,6 @@ pub fn split_argb_plane(
     Ok(())
 }
 
-/// 16bit R, G, B, A プレーンを AR64 に結合する
 pub fn merge_ar64_plane(
     src_r: &[u16],
     src_stride_r: usize,
@@ -3015,7 +2798,6 @@ pub fn merge_ar64_plane(
     size: ImageSize,
     depth: i32,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "MergeAR64Plane", "width exceeds c_int range")?;
     require_c_int(size.height, "MergeAR64Plane", "height exceeds c_int range")?;
     require_c_int(
@@ -3044,8 +2826,6 @@ pub fn merge_ar64_plane(
         "destination AR64 stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック（要素単位）
-    // src_r/g/b/a は 1 行あたり width 要素必要
     if src_stride_r < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3074,7 +2854,6 @@ pub fn merge_ar64_plane(
             "source A stride smaller than width",
         ));
     }
-    // dst_ar64 は AR64 なので 1 行あたり width * 4 要素必要
     let ar64_row_elems = size
         .width
         .checked_mul(4)
@@ -3087,7 +2866,6 @@ pub fn merge_ar64_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_r_size = checked_buf_size(
         src_stride_r,
         size.height,
@@ -3176,7 +2954,6 @@ pub fn merge_ar64_plane(
     Ok(())
 }
 
-/// 16bit R, G, B プレーンから XR30 に結合する
 pub fn merge_xr30_plane(
     src_r: &[u16],
     src_stride_r: usize,
@@ -3189,7 +2966,6 @@ pub fn merge_xr30_plane(
     size: ImageSize,
     depth: i32,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "MergeXR30Plane", "width exceeds c_int range")?;
     require_c_int(size.height, "MergeXR30Plane", "height exceeds c_int range")?;
     require_c_int(
@@ -3213,8 +2989,6 @@ pub fn merge_xr30_plane(
         "destination AR30 stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src_r/g/b は 1 行あたり width 要素（u16）必要
     if src_stride_r < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3236,7 +3010,6 @@ pub fn merge_xr30_plane(
             "source B stride smaller than width",
         ));
     }
-    // dst_ar30 は AR30 なので 1 ピクセル 4 バイト、1 行あたり width * 4 バイト必要
     let ar30_row_bytes = size
         .width
         .checked_mul(4)
@@ -3249,7 +3022,6 @@ pub fn merge_xr30_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_r_size = checked_buf_size(
         src_stride_r,
         size.height,
@@ -3323,7 +3095,6 @@ pub fn merge_xr30_plane(
     Ok(())
 }
 
-/// 16bit R, G, B, A プレーンから 8bit ARGB に結合する
 pub fn merge_argb16_to_8_plane(
     src_r: &[u16],
     src_stride_r: usize,
@@ -3338,7 +3109,6 @@ pub fn merge_argb16_to_8_plane(
     size: ImageSize,
     depth: i32,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         size.width,
         "MergeARGB16To8Plane",
@@ -3375,8 +3145,6 @@ pub fn merge_argb16_to_8_plane(
         "destination ARGB stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src_r/g/b/a は 1 行あたり width 要素（u16）必要
     if src_stride_r < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3405,7 +3173,6 @@ pub fn merge_argb16_to_8_plane(
             "source A stride smaller than width",
         ));
     }
-    // dst_argb は 8bit ARGB なので 1 行あたり width * 4 バイト必要
     let argb_row_bytes = size
         .width
         .checked_mul(4)
@@ -3418,7 +3185,6 @@ pub fn merge_argb16_to_8_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_r_size = checked_buf_size(
         src_stride_r,
         size.height,
@@ -3507,11 +3273,7 @@ pub fn merge_argb16_to_8_plane(
     Ok(())
 }
 
-// ============================================================
-// ミラー（追加）
-// ============================================================
 
-/// インターリーブ UV プレーンの左右反転
 pub fn mirror_uv_plane(
     src_uv: &[u8],
     src_stride_uv: usize,
@@ -3519,7 +3281,6 @@ pub fn mirror_uv_plane(
     dst_stride_uv: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "MirrorUVPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "MirrorUVPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -3533,8 +3294,6 @@ pub fn mirror_uv_plane(
         "destination UV stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // UV インターリーブなので 1 行あたり width * 2 バイト必要
     let uv_row_bytes = size
         .width
         .checked_mul(2)
@@ -3554,7 +3313,6 @@ pub fn mirror_uv_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride_uv,
         size.height,
@@ -3597,11 +3355,7 @@ pub fn mirror_uv_plane(
     Ok(())
 }
 
-// ============================================================
-// ビット深度変換
-// ============================================================
 
-/// 16bit プレーンから 8bit プレーンへの変換
 pub fn convert_16_to_8_plane(
     src: &[u16],
     src_stride: usize,
@@ -3610,7 +3364,6 @@ pub fn convert_16_to_8_plane(
     scale: i32,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "Convert16To8Plane", "width exceeds c_int range")?;
     require_c_int(
         size.height,
@@ -3628,8 +3381,6 @@ pub fn convert_16_to_8_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
-    // src は u16 要素単位で 1 行あたり width 要素必要
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3637,7 +3388,6 @@ pub fn convert_16_to_8_plane(
             "source stride smaller than width",
         ));
     }
-    // dst は u8 要素単位で 1 行あたり width バイト必要
     if dst_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3646,7 +3396,6 @@ pub fn convert_16_to_8_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride,
         size.height,
@@ -3690,7 +3439,6 @@ pub fn convert_16_to_8_plane(
     Ok(())
 }
 
-/// 8bit プレーンから 16bit プレーンへの変換
 pub fn convert_8_to_16_plane(
     src: &[u8],
     src_stride: usize,
@@ -3699,7 +3447,6 @@ pub fn convert_8_to_16_plane(
     scale: i32,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "Convert8To16Plane", "width exceeds c_int range")?;
     require_c_int(
         size.height,
@@ -3717,8 +3464,6 @@ pub fn convert_8_to_16_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
-    // src は u8 要素単位で 1 行あたり width バイト必要
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3726,7 +3471,6 @@ pub fn convert_8_to_16_plane(
             "source stride smaller than width",
         ));
     }
-    // dst は u16 要素単位で 1 行あたり width 要素必要
     if dst_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3735,7 +3479,6 @@ pub fn convert_8_to_16_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride,
         size.height,
@@ -3779,7 +3522,6 @@ pub fn convert_8_to_16_plane(
     Ok(())
 }
 
-/// 8bit プレーンのスケール・バイアス変換
 pub fn convert_8_to_8_plane(
     src: &[u8],
     src_stride: usize,
@@ -3789,7 +3531,6 @@ pub fn convert_8_to_8_plane(
     bias: i32,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "Convert8To8Plane", "width exceeds c_int range")?;
     require_c_int(
         size.height,
@@ -3807,7 +3548,6 @@ pub fn convert_8_to_8_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3823,7 +3563,6 @@ pub fn convert_8_to_8_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride,
         size.height,
@@ -3868,7 +3607,6 @@ pub fn convert_8_to_8_plane(
     Ok(())
 }
 
-/// 16bit プレーンの LSB 変換
 pub fn convert_to_lsb_plane_16(
     src: &[u16],
     src_stride: usize,
@@ -3877,7 +3615,6 @@ pub fn convert_to_lsb_plane_16(
     size: ImageSize,
     depth: i32,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         size.width,
         "ConvertToLSBPlane_16",
@@ -3899,7 +3636,6 @@ pub fn convert_to_lsb_plane_16(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック（要素単位）
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -3915,7 +3651,6 @@ pub fn convert_to_lsb_plane_16(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride,
         size.height,
@@ -3959,7 +3694,6 @@ pub fn convert_to_lsb_plane_16(
     Ok(())
 }
 
-/// 16bit プレーンの MSB 変換
 pub fn convert_to_msb_plane_16(
     src: &[u16],
     src_stride: usize,
@@ -3968,7 +3702,6 @@ pub fn convert_to_msb_plane_16(
     size: ImageSize,
     depth: i32,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         size.width,
         "ConvertToMSBPlane_16",
@@ -3990,7 +3723,6 @@ pub fn convert_to_msb_plane_16(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック（要素単位）
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -4006,7 +3738,6 @@ pub fn convert_to_msb_plane_16(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride,
         size.height,
@@ -4050,11 +3781,7 @@ pub fn convert_to_msb_plane_16(
     Ok(())
 }
 
-// ============================================================
-// フロート変換
-// ============================================================
 
-/// 16bit プレーンをハーフフロートに変換する
 pub fn half_float_plane(
     src: &[u16],
     src_stride: usize,
@@ -4063,7 +3790,6 @@ pub fn half_float_plane(
     scale: f32,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "HalfFloatPlane", "width exceeds c_int range")?;
     require_c_int(size.height, "HalfFloatPlane", "height exceeds c_int range")?;
     require_c_int(
@@ -4077,7 +3803,6 @@ pub fn half_float_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック（要素単位）
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -4093,7 +3818,6 @@ pub fn half_float_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride,
         size.height,
@@ -4137,7 +3861,6 @@ pub fn half_float_plane(
     Error::check(result, "HalfFloatPlane")
 }
 
-/// U/V プレーンを半分のサイズで結合する
 pub fn half_merge_uv_plane(
     src_u: &[u8],
     src_stride_u: usize,
@@ -4147,7 +3870,6 @@ pub fn half_merge_uv_plane(
     dst_stride_uv: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "HalfMergeUVPlane", "width exceeds c_int range")?;
     require_c_int(
         size.height,
@@ -4170,8 +3892,6 @@ pub fn half_merge_uv_plane(
         "destination UV stride exceeds c_int range",
     )?;
 
-    // stride >= 最小幅チェック
-    // src_u/v は 1 行あたり width バイト必要
     if src_stride_u < size.width {
         return Err(Error::with_reason(
             -1,
@@ -4186,7 +3906,6 @@ pub fn half_merge_uv_plane(
             "source V stride smaller than width",
         ));
     }
-    // dst_uv はインターリーブで幅が半分になるので 1 行あたり div_ceil(width, 2) * 2 バイト必要
     let dst_uv_row_bytes = size.width.div_ceil(2).checked_mul(2).ok_or_else(|| {
         Error::with_reason(-1, "HalfMergeUVPlane", "destination UV row size overflow")
     })?;
@@ -4198,7 +3917,6 @@ pub fn half_merge_uv_plane(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_u_size = checked_buf_size(
         src_stride_u,
         size.height,
@@ -4211,7 +3929,6 @@ pub fn half_merge_uv_plane(
         "HalfMergeUVPlane",
         "source V buffer size overflow",
     )?;
-    // dst の高さは半分（切り上げ）
     let dst_height = size.height.div_ceil(2);
     let dst_size = checked_buf_size(
         dst_stride_uv,
@@ -4258,11 +3975,7 @@ pub fn half_merge_uv_plane(
     Ok(())
 }
 
-/// バイト配列をフロート配列に変換する
-///
-/// 1 行分のみ処理する。`width` は変換する要素数。
 pub fn byte_to_float(src: &[u8], dst: &mut [f32], scale: f32, width: usize) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(width, "ByteToFloat", "width exceeds c_int range")?;
 
     if src.len() < width {
@@ -4285,11 +3998,7 @@ pub fn byte_to_float(src: &[u8], dst: &mut [f32], scale: f32, width: usize) -> R
     Error::check(result, "ByteToFloat")
 }
 
-// ============================================================
-// ガウスフィルタ
-// ============================================================
 
-/// f32 プレーンにガウスフィルタを適用する
 pub fn gauss_plane_f32(
     src: &[f32],
     src_stride: usize,
@@ -4297,7 +4006,6 @@ pub fn gauss_plane_f32(
     dst_stride: usize,
     size: ImageSize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(size.width, "GaussPlane_F32", "width exceeds c_int range")?;
     require_c_int(size.height, "GaussPlane_F32", "height exceeds c_int range")?;
     require_c_int(
@@ -4311,7 +4019,6 @@ pub fn gauss_plane_f32(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック（要素単位）
     if src_stride < size.width {
         return Err(Error::with_reason(
             -1,
@@ -4327,7 +4034,6 @@ pub fn gauss_plane_f32(
         ));
     }
 
-    // バッファサイズ計算（オーバーフロー安全）
     let src_size = checked_buf_size(
         src_stride,
         size.height,

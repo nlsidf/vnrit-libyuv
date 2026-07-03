@@ -1,4 +1,3 @@
-//! 回転関数
 #![allow(clippy::too_many_arguments)]
 
 use std::ffi::c_int;
@@ -10,10 +9,6 @@ use crate::{
     sys,
 };
 
-/// I420 画像の回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
-/// `dst_size` は出力バッファのサイズを指定する。
 pub fn i420_rotate(
     src: &I420Image<'_>,
     src_size: ImageSize,
@@ -55,10 +50,6 @@ pub fn i420_rotate(
     Error::check(result, "I420Rotate")
 }
 
-/// ARGB 画像の回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
-/// `dst_size` は出力バッファのサイズを指定する。
 pub fn argb_rotate(
     src: &ArgbImage<'_>,
     src_size: ImageSize,
@@ -92,9 +83,6 @@ pub fn argb_rotate(
     Error::check(result, "ARGBRotate")
 }
 
-/// 単一プレーンの回転
-///
-/// 90 度 / 270 度回転の場合、出力の幅と高さは入力と逆になる。
 pub fn rotate_plane(
     src: &[u8],
     src_stride: usize,
@@ -104,7 +92,6 @@ pub fn rotate_plane(
     dst_size: ImageSize,
     mode: RotationMode,
 ) -> Result<(), Error> {
-    // 出力サイズと回転モードの整合性チェック
     let expected = mode.output_size(src_size);
     if dst_size.width != expected.width || dst_size.height != expected.height {
         return Err(Error::with_reason(
@@ -114,7 +101,6 @@ pub fn rotate_plane(
         ));
     }
 
-    // c_int 範囲チェック
     require_c_int(src_size.width, "RotatePlane", "width exceeds c_int range")?;
     require_c_int(src_size.height, "RotatePlane", "height exceeds c_int range")?;
     require_c_int(
@@ -128,7 +114,6 @@ pub fn rotate_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -144,7 +129,6 @@ pub fn rotate_plane(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -187,14 +171,7 @@ pub fn rotate_plane(
     Error::check(result, "RotatePlane")
 }
 
-// ============================================================
-// 10bit 回転
-// ============================================================
 
-/// I010 (10bit I420) 画像の回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
-/// `dst_size` は出力バッファのサイズを指定する。
 pub fn i010_rotate(
     src: &I010Image<'_>,
     src_size: ImageSize,
@@ -236,10 +213,6 @@ pub fn i010_rotate(
     Error::check(result, "I010Rotate")
 }
 
-/// I210 (10bit I422) 画像の回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
-/// `dst_size` は出力バッファのサイズを指定する。
 pub fn i210_rotate(
     src: &I210Image<'_>,
     src_size: ImageSize,
@@ -281,10 +254,6 @@ pub fn i210_rotate(
     Error::check(result, "I210Rotate")
 }
 
-/// I410 (10bit I444) 画像の回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
-/// `dst_size` は出力バッファのサイズを指定する。
 pub fn i410_rotate(
     src: &I410Image<'_>,
     src_size: ImageSize,
@@ -326,14 +295,7 @@ pub fn i410_rotate(
     Error::check(result, "I410Rotate")
 }
 
-// ============================================================
-// Android / NV12 回転
-// ============================================================
 
-/// Android420 から I420 への変換と回転
-///
-/// `pixel_stride_uv` は UV ピクセルストライド（1: planar、2: interleaved）。
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
 pub fn android420_to_i420_rotate(
     src: &Android420Image<'_>,
     src_size: ImageSize,
@@ -353,7 +315,6 @@ pub fn android420_to_i420_rotate(
     }
     dst.validate(dst_size, "Android420ToI420Rotate")?;
 
-    // pixel_stride_uv は 1 (planar) または 2 (interleaved) のみ有効
     if pixel_stride_uv != 1 && pixel_stride_uv != 2 {
         return Err(Error::with_reason(
             -1,
@@ -386,9 +347,6 @@ pub fn android420_to_i420_rotate(
     Error::check(result, "Android420ToI420Rotate")
 }
 
-/// NV12 から I420 への変換と回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
 pub fn nv12_to_i420_rotate(
     src: &Nv12Image<'_>,
     src_size: ImageSize,
@@ -428,14 +386,7 @@ pub fn nv12_to_i420_rotate(
     Error::check(result, "NV12ToI420Rotate")
 }
 
-// ============================================================
-// I422 / I444 回転
-// ============================================================
 
-/// I422 画像の回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
-/// `dst_size` は出力バッファのサイズを指定する。
 pub fn i422_rotate(
     src: &I422Image<'_>,
     src_size: ImageSize,
@@ -477,10 +428,6 @@ pub fn i422_rotate(
     Error::check(result, "I422Rotate")
 }
 
-/// I444 画像の回転
-///
-/// 90 度 / 270 度回転の場合、出力画像の幅と高さは入力と逆になる。
-/// `dst_size` は出力バッファのサイズを指定する。
 pub fn i444_rotate(
     src: &I444Image<'_>,
     src_size: ImageSize,
@@ -522,13 +469,7 @@ pub fn i444_rotate(
     Error::check(result, "I444Rotate")
 }
 
-// ============================================================
-// 16bit プレーン回転
-// ============================================================
 
-/// 16bit 単一プレーンの回転
-///
-/// 90 度 / 270 度回転の場合、出力の幅と高さは入力と逆になる。
 pub fn rotate_plane_16(
     src: &[u16],
     src_stride: usize,
@@ -538,7 +479,6 @@ pub fn rotate_plane_16(
     dst_size: ImageSize,
     mode: RotationMode,
 ) -> Result<(), Error> {
-    // 出力サイズと回転モードの整合性チェック
     let expected = mode.output_size(src_size);
     if dst_size.width != expected.width || dst_size.height != expected.height {
         return Err(Error::with_reason(
@@ -548,7 +488,6 @@ pub fn rotate_plane_16(
         ));
     }
 
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "RotatePlane_16",
@@ -570,7 +509,6 @@ pub fn rotate_plane_16(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック（u16 スライスなので stride は要素数）
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -586,7 +524,6 @@ pub fn rotate_plane_16(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -629,13 +566,7 @@ pub fn rotate_plane_16(
     Error::check(result, "RotatePlane_16")
 }
 
-// ============================================================
-// 固定角度回転（90 / 180 / 270）
-// ============================================================
 
-/// プレーンの 90 度回転
-///
-/// 出力の幅と高さは入力と逆になる。
 pub fn rotate_plane_90(
     src: &[u8],
     src_stride: usize,
@@ -643,7 +574,6 @@ pub fn rotate_plane_90(
     dst: &mut [u8],
     dst_stride: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(src_size.width, "RotatePlane90", "width exceeds c_int range")?;
     require_c_int(
         src_size.height,
@@ -661,7 +591,6 @@ pub fn rotate_plane_90(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -669,7 +598,6 @@ pub fn rotate_plane_90(
             "source stride smaller than width",
         ));
     }
-    // 90 度回転: 出力は幅と高さが入れ替わるので dst_stride >= src_size.height
     if dst_stride < src_size.height {
         return Err(Error::with_reason(
             -1,
@@ -678,7 +606,6 @@ pub fn rotate_plane_90(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -692,7 +619,6 @@ pub fn rotate_plane_90(
             "source buffer too small",
         ));
     }
-    // 90 度回転: 出力の高さは src_size.width
     let dst_buf = checked_buf_size(
         dst_stride,
         src_size.width,
@@ -721,7 +647,6 @@ pub fn rotate_plane_90(
     Ok(())
 }
 
-/// プレーンの 180 度回転
 pub fn rotate_plane_180(
     src: &[u8],
     src_stride: usize,
@@ -729,7 +654,6 @@ pub fn rotate_plane_180(
     dst: &mut [u8],
     dst_stride: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "RotatePlane180",
@@ -751,7 +675,6 @@ pub fn rotate_plane_180(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -767,7 +690,6 @@ pub fn rotate_plane_180(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -781,7 +703,6 @@ pub fn rotate_plane_180(
             "source buffer too small",
         ));
     }
-    // 180 度回転: 出力は入力と同じサイズ
     let dst_buf = checked_buf_size(
         dst_stride,
         src_size.height,
@@ -810,9 +731,6 @@ pub fn rotate_plane_180(
     Ok(())
 }
 
-/// プレーンの 270 度回転
-///
-/// 出力の幅と高さは入力と逆になる。
 pub fn rotate_plane_270(
     src: &[u8],
     src_stride: usize,
@@ -820,7 +738,6 @@ pub fn rotate_plane_270(
     dst: &mut [u8],
     dst_stride: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "RotatePlane270",
@@ -842,7 +759,6 @@ pub fn rotate_plane_270(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -850,7 +766,6 @@ pub fn rotate_plane_270(
             "source stride smaller than width",
         ));
     }
-    // 270 度回転: 出力は幅と高さが入れ替わるので dst_stride >= src_size.height
     if dst_stride < src_size.height {
         return Err(Error::with_reason(
             -1,
@@ -859,7 +774,6 @@ pub fn rotate_plane_270(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -873,7 +787,6 @@ pub fn rotate_plane_270(
             "source buffer too small",
         ));
     }
-    // 270 度回転: 出力の高さは src_size.width
     let dst_buf = checked_buf_size(
         dst_stride,
         src_size.width,
@@ -902,13 +815,7 @@ pub fn rotate_plane_270(
     Ok(())
 }
 
-// ============================================================
-// UV 分割回転
-// ============================================================
 
-/// インターリーブ UV を分割して回転
-///
-/// 90 度 / 270 度回転の場合、出力の幅と高さは入力と逆になる。
 pub fn split_rotate_uv(
     src_uv: &[u8],
     src_stride_uv: usize,
@@ -920,7 +827,6 @@ pub fn split_rotate_uv(
     dst_size: ImageSize,
     mode: RotationMode,
 ) -> Result<(), Error> {
-    // 出力サイズと回転モードの整合性チェック
     let expected = mode.output_size(src_size);
     if dst_size.width != expected.width || dst_size.height != expected.height {
         return Err(Error::with_reason(
@@ -930,7 +836,6 @@ pub fn split_rotate_uv(
         ));
     }
 
-    // c_int 範囲チェック
     require_c_int(src_size.width, "SplitRotateUV", "width exceeds c_int range")?;
     require_c_int(
         src_size.height,
@@ -953,7 +858,6 @@ pub fn split_rotate_uv(
         "destination V stride exceeds c_int range",
     )?;
 
-    // src は UV インターリーブなので stride >= width * 2
     let src_min_width = src_size
         .width
         .checked_mul(2)
@@ -965,7 +869,6 @@ pub fn split_rotate_uv(
             "source stride smaller than width * 2",
         ));
     }
-    // dst_u/v は stride >= width
     if dst_stride_u < dst_size.width {
         return Err(Error::with_reason(
             -1,
@@ -981,7 +884,6 @@ pub fn split_rotate_uv(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride_uv,
         src_size.height,
@@ -1039,9 +941,6 @@ pub fn split_rotate_uv(
     Error::check(result, "SplitRotateUV")
 }
 
-/// インターリーブ UV を分割して 90 度回転
-///
-/// 出力の幅と高さは入力と逆になる。
 pub fn split_rotate_uv_90(
     src: &[u8],
     src_stride: usize,
@@ -1051,7 +950,6 @@ pub fn split_rotate_uv_90(
     dst_b: &mut [u8],
     dst_stride_b: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "SplitRotateUV90",
@@ -1078,7 +976,6 @@ pub fn split_rotate_uv_90(
         "destination B stride exceeds c_int range",
     )?;
 
-    // src は UV インターリーブなので stride >= width * 2
     let src_min_width = src_size
         .width
         .checked_mul(2)
@@ -1090,7 +987,6 @@ pub fn split_rotate_uv_90(
             "source stride smaller than width * 2",
         ));
     }
-    // 90 度回転: 出力は幅と高さが入れ替わるので dst_stride >= src_size.height
     if dst_stride_a < src_size.height {
         return Err(Error::with_reason(
             -1,
@@ -1106,7 +1002,6 @@ pub fn split_rotate_uv_90(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -1120,7 +1015,6 @@ pub fn split_rotate_uv_90(
             "source buffer too small",
         ));
     }
-    // 90 度回転: 出力の高さは src_size.width
     let dst_a_buf = checked_buf_size(
         dst_stride_a,
         src_size.width,
@@ -1164,7 +1058,6 @@ pub fn split_rotate_uv_90(
     Ok(())
 }
 
-/// インターリーブ UV を分割して 180 度回転
 pub fn split_rotate_uv_180(
     src: &[u8],
     src_stride: usize,
@@ -1174,7 +1067,6 @@ pub fn split_rotate_uv_180(
     dst_b: &mut [u8],
     dst_stride_b: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "SplitRotateUV180",
@@ -1201,7 +1093,6 @@ pub fn split_rotate_uv_180(
         "destination B stride exceeds c_int range",
     )?;
 
-    // src は UV インターリーブなので stride >= width * 2
     let src_min_width = src_size
         .width
         .checked_mul(2)
@@ -1213,7 +1104,6 @@ pub fn split_rotate_uv_180(
             "source stride smaller than width * 2",
         ));
     }
-    // dst_a/b は stride >= width
     if dst_stride_a < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -1229,7 +1119,6 @@ pub fn split_rotate_uv_180(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -1243,7 +1132,6 @@ pub fn split_rotate_uv_180(
             "source buffer too small",
         ));
     }
-    // 180 度回転: 出力は入力と同じサイズ
     let dst_a_buf = checked_buf_size(
         dst_stride_a,
         src_size.height,
@@ -1287,9 +1175,6 @@ pub fn split_rotate_uv_180(
     Ok(())
 }
 
-/// インターリーブ UV を分割して 270 度回転
-///
-/// 出力の幅と高さは入力と逆になる。
 pub fn split_rotate_uv_270(
     src: &[u8],
     src_stride: usize,
@@ -1299,7 +1184,6 @@ pub fn split_rotate_uv_270(
     dst_b: &mut [u8],
     dst_stride_b: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "SplitRotateUV270",
@@ -1326,7 +1210,6 @@ pub fn split_rotate_uv_270(
         "destination B stride exceeds c_int range",
     )?;
 
-    // src は UV インターリーブなので stride >= width * 2
     let src_min_width = src_size
         .width
         .checked_mul(2)
@@ -1338,7 +1221,6 @@ pub fn split_rotate_uv_270(
             "source stride smaller than width * 2",
         ));
     }
-    // 270 度回転: 出力は幅と高さが入れ替わるので dst_stride >= src_size.height
     if dst_stride_a < src_size.height {
         return Err(Error::with_reason(
             -1,
@@ -1354,7 +1236,6 @@ pub fn split_rotate_uv_270(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -1368,7 +1249,6 @@ pub fn split_rotate_uv_270(
             "source buffer too small",
         ));
     }
-    // 270 度回転: 出力の高さは src_size.width
     let dst_a_buf = checked_buf_size(
         dst_stride_a,
         src_size.width,
@@ -1412,13 +1292,7 @@ pub fn split_rotate_uv_270(
     Ok(())
 }
 
-// ============================================================
-// 転置
-// ============================================================
 
-/// インターリーブ UV を分割して転置
-///
-/// 出力の幅と高さは入力と逆になる。
 pub fn split_transpose_uv(
     src: &[u8],
     src_stride: usize,
@@ -1428,7 +1302,6 @@ pub fn split_transpose_uv(
     dst_b: &mut [u8],
     dst_stride_b: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "SplitTransposeUV",
@@ -1455,7 +1328,6 @@ pub fn split_transpose_uv(
         "destination B stride exceeds c_int range",
     )?;
 
-    // src は UV インターリーブなので stride >= width * 2
     let src_min_width = src_size
         .width
         .checked_mul(2)
@@ -1467,7 +1339,6 @@ pub fn split_transpose_uv(
             "source stride smaller than width * 2",
         ));
     }
-    // 転置: 出力は幅と高さが入れ替わるので dst_stride >= src_size.height
     if dst_stride_a < src_size.height {
         return Err(Error::with_reason(
             -1,
@@ -1483,7 +1354,6 @@ pub fn split_transpose_uv(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -1497,7 +1367,6 @@ pub fn split_transpose_uv(
             "source buffer too small",
         ));
     }
-    // 転置: 出力の高さは src_size.width
     let dst_a_buf = checked_buf_size(
         dst_stride_a,
         src_size.width,
@@ -1541,9 +1410,6 @@ pub fn split_transpose_uv(
     Ok(())
 }
 
-/// プレーンの転置
-///
-/// 出力の幅と高さは入力と逆になる。
 pub fn transpose_plane(
     src: &[u8],
     src_stride: usize,
@@ -1551,7 +1417,6 @@ pub fn transpose_plane(
     dst: &mut [u8],
     dst_stride: usize,
 ) -> Result<(), Error> {
-    // c_int 範囲チェック
     require_c_int(
         src_size.width,
         "TransposePlane",
@@ -1573,7 +1438,6 @@ pub fn transpose_plane(
         "destination stride exceeds c_int range",
     )?;
 
-    // stride >= width チェック
     if src_stride < src_size.width {
         return Err(Error::with_reason(
             -1,
@@ -1581,7 +1445,6 @@ pub fn transpose_plane(
             "source stride smaller than width",
         ));
     }
-    // 転置: 出力は幅と高さが入れ替わるので dst_stride >= src_size.height
     if dst_stride < src_size.height {
         return Err(Error::with_reason(
             -1,
@@ -1590,7 +1453,6 @@ pub fn transpose_plane(
         ));
     }
 
-    // バッファサイズチェック（オーバーフロー安全）
     let src_buf = checked_buf_size(
         src_stride,
         src_size.height,
@@ -1604,7 +1466,6 @@ pub fn transpose_plane(
             "source buffer too small",
         ));
     }
-    // 転置: 出力の高さは src_size.width
     let dst_buf = checked_buf_size(
         dst_stride,
         src_size.width,
