@@ -95,11 +95,7 @@ fn main() {
         return;
     }
 
-    let output_lib_dir = if should_use_prebuilt() {
-        download_prebuilt(&out_dir)
-    } else {
-        build_from_source(&out_dir, &output_bindings_path)
-    };
+    let output_lib_dir = build_from_source(&out_dir, &output_bindings_path);
 
     println!(
         "cargo::rustc-link-search=native={}",
@@ -110,17 +106,11 @@ fn main() {
 
     let target = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     match target.as_str() {
-        "linux" | "android" => println!("cargo::rustc-link-lib=c++"),
+        "linux" => println!("cargo::rustc-link-lib=stdc++"),
+        "android" => println!("cargo::rustc-link-lib=c++"),
         "macos" | "ios" => println!("cargo::rustc-link-lib=c++"),
         _ => {}
     }
-}
-
-fn should_use_prebuilt() -> bool {
-    if env::var("CARGO_FEATURE_SOURCE_BUILD").is_ok() {
-        return false;
-    }
-    true
 }
 
 fn set_cmake_env() {
@@ -139,159 +129,6 @@ fn set_cmake_env() {
     unsafe { std::env::set_var("CMAKE", &cmake); }
 }
 
-
-fn download_prebuilt(out_dir: &Path) -> PathBuf {
-    let target = get_target_platform();
-    let version = env::var("CARGO_PKG_VERSION").expect("CARGO_PKG_VERSION is not set");
-    let base_url = format!(
-        "https://github.com/shiguredo/libyuv-rs/releases/download/{}",
-        version
-    );
-    let archive_name = format!("libyuv-{}.tar.gz", target);
-    let archive_url = format!("{}/{}", base_url, archive_name);
-    let sha256_url = format!("{}/{}.sha256", base_url, archive_name);
-
-    let archive_path = out_dir.join("prebuilt.tar.gz");
-    let sha256_path = out_dir.join("prebuilt.sha256");
-    let prebuilt_dir = out_dir.join("prebuilt");
-    fs::create_dir_all(&prebuilt_dir).expect("failed to create prebuilt directory");
-
-    eprintln!("downloading prebuilt library: {}", archive_url);
-    let status = Command::new("curl")
-        .args(["-fsSL", "-o"])
-        .arg(&archive_path)
-        .arg(&archive_url)
-        .status()
-        .expect("failed to execute curl. Ensure curl is installed");
-    if !status.success() {
-        panic!("failed to download prebuilt library: {}", archive_url);
-    }
-
-    let status = Command::new("curl")
-        .args(["-fsSL", "-o"])
-        .arg(&sha256_path)
-        .arg(&sha256_url)
-        .status()
-        .expect("failed to execute curl");
-    if !status.success() {
-        panic!("failed to download SHA256 checksum: {}", sha256_url);
-    }
-
-    verify_sha256(&archive_path, &sha256_path);
-
-    let status = Command::new("tar")
-        .args(["xzf"])
-        .arg(&archive_path)
-        .arg("-C")
-        .arg(&prebuilt_dir)
-        .status()
-        .expect("failed to execute tar. Ensure tar is installed");
-    if !status.success() {
-        panic!("failed to extract prebuilt archive");
-    }
-
-    let prebuilt_lib_dir = prebuilt_dir.join("lib");
-    let yuv_filename = LIBYUV.staged_lib_filename();
-    let jpeg_filename = LIBJPEG_TURBO.staged_lib_filename();
-    let prebuilt_yuv = prebuilt_lib_dir.join(&yuv_filename);
-    let prebuilt_jpeg = prebuilt_lib_dir.join(&jpeg_filename);
-    let prebuilt_license = prebuilt_dir.join("THIRD_PARTY_LICENSES");
-    if !prebuilt_yuv.exists() {
-        panic!("prebuilt archive is missing {}", prebuilt_yuv.display());
-    }
-    if !prebuilt_jpeg.exists() {
-        panic!("prebuilt archive is missing {}", prebuilt_jpeg.display());
-    }
-    if !prebuilt_license.exists() {
-        panic!("prebuilt archive is missing {}", prebuilt_license.display());
-    }
-
-    let lib_dir = out_dir.join("lib");
-    fs::create_dir_all(&lib_dir).expect("failed to create lib directory");
-    fs::copy(&prebuilt_yuv, lib_dir.join(&yuv_filename))
-        .unwrap_or_else(|e| panic!("failed to copy {}: {}", yuv_filename, e));
-    fs::copy(&prebuilt_jpeg, lib_dir.join(&jpeg_filename))
-        .unwrap_or_else(|e| panic!("failed to copy {}: {}", jpeg_filename, e));
-
-    fs::copy(
-        prebuilt_dir.join("bindings.rs"),
-        out_dir.join("bindings.rs"),
-    )
-    .expect("failed to copy bindings.rs");
-
-    lib_dir
-}
-
-fn verify_sha256(file_path: &Path, sha256_path: &Path) {
-    let expected = fs::read_to_string(sha256_path)
-        .expect("failed to read SHA256 checksum file")
-        .split_whitespace()
-        .next()
-        .expect("SHA256 checksum file is empty")
-        .to_lowercase();
-
-    let actual = compute_sha256(file_path);
-    if actual != expected {
-        panic!(
-            "SHA256 checksum mismatch:\n  expected: {}\n  actual:   {}",
-            expected, actual
-        );
-    }
-    eprintln!("SHA256 checksum verified: {}", actual);
-}
-
-fn compute_sha256(path: &Path) -> String {
-    let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-    let output = match target_os.as_str() {
-        "macos" => {
-            Command::new("shasum")
-                .args(["-a", "256"])
-                .arg(path)
-                .output()
-                .expect("failed to execute shasum. Ensure shasum is installed")
-        }
-        "windows" => {
-            Command::new("certutil")
-                .args(["-hashfile"])
-                .arg(path)
-                .arg("SHA256")
-                .output()
-                .expect("failed to execute certutil")
-        }
-        _ => {
-            Command::new("sha256sum")
-                .arg(path)
-                .output()
-                .expect("failed to execute sha256sum. Ensure coreutils is installed")
-        }
-    };
-
-    if !output.status.success() {
-        panic!("failed to compute SHA256 checksum");
-    }
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    if target_os == "windows" {
-        stdout
-            .lines()
-            .nth(1)
-            .expect("unexpected certutil output format")
-            .trim()
-            .to_lowercase()
-    } else {
-        stdout
-            .split_whitespace()
-            .next()
-            .expect("unexpected shasum/sha256sum output format")
-            .to_lowercase()
-    }
-}
-
-
-struct LibjpegTurboBuildResult {
-    install_prefix: PathBuf,
-    rename_map_path: PathBuf,
-}
 
 fn build_from_source(out_dir: &Path, output_bindings_path: &Path) -> PathBuf {
     let out_source_dir = out_dir.join("source/");
@@ -464,71 +301,6 @@ fn is_target_msvc() -> bool {
     env::var("CARGO_CFG_TARGET_ENV")
         .map(|v| v == "msvc")
         .unwrap_or(false)
-}
-
-fn get_target_platform() -> String {
-    if let Ok(target) = env::var("LIBYUV_TARGET") {
-        return target;
-    }
-
-    let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-    let target_arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
-
-    match (target_os.as_str(), target_arch.as_str()) {
-        ("linux", "x86_64") => format!("{}_x86_64", detect_linux_distro()),
-        ("linux", "aarch64") => format!("{}_arm64", detect_linux_distro()),
-        ("android", "aarch64") => format!("{}_arm64", detect_linux_distro()),
-        ("android", "x86_64") => format!("{}_x86_64", detect_linux_distro()),
-        ("macos", "aarch64") => "macos_arm64".to_string(),
-        ("windows", "x86_64") => "windows_x86_64".to_string(),
-        _ => panic!("unsupported target: os={}, arch={}", target_os, target_arch),
-    }
-}
-
-fn detect_linux_distro() -> String {
-    if let Ok(content) = fs::read_to_string("/etc/os-release") {
-        for line in content.lines() {
-            if let Some(version) = line.strip_prefix("VERSION_ID=") {
-                let version = version.trim_matches('"');
-                match version {
-                    "22.04" | "24.04" => return format!("ubuntu-{}", version),
-                    _ => {}
-                }
-            }
-        }
-    }
-    "ubuntu-24.04".to_string()
-}
-
-
-struct LlvmTools {
-    nm: PathBuf,
-    objcopy: PathBuf,
-}
-
-struct SymbolRenameMaps {
-    objcopy_map: HashMap<String, String>,
-
-    bindgen_map: HashMap<String, String>,
-}
-
-#[derive(Debug)]
-struct SymbolLinkNameCallbacks {
-    rename_map: HashMap<String, String>,
-}
-
-impl bindgen::callbacks::ParseCallbacks for SymbolLinkNameCallbacks {
-    fn generated_link_name_override(
-        &self,
-        item_info: bindgen::callbacks::ItemInfo<'_>,
-    ) -> Option<String> {
-        self.rename_map.get(item_info.name).cloned()
-    }
-}
-
-struct RenameResult {
-    callbacks: SymbolLinkNameCallbacks,
-    map_file_path: PathBuf,
 }
 
 fn rename_defined_symbols(
