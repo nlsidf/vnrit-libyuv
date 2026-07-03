@@ -106,8 +106,7 @@ fn main() {
 
     let target = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     match target.as_str() {
-        "linux" => println!("cargo::rustc-link-lib=stdc++"),
-        "android" => println!("cargo::rustc-link-lib=c++"),
+        "linux" | "android" => println!("cargo::rustc-link-lib=c++"),
         "macos" | "ios" => println!("cargo::rustc-link-lib=c++"),
         _ => {}
     }
@@ -129,6 +128,13 @@ fn set_cmake_env() {
     unsafe { std::env::set_var("CMAKE", &cmake); }
 }
 
+
+
+
+struct LibjpegTurboBuildResult {
+    install_prefix: PathBuf,
+    rename_map_path: PathBuf,
+}
 
 fn build_from_source(out_dir: &Path, output_bindings_path: &Path) -> PathBuf {
     let out_source_dir = out_dir.join("source/");
@@ -301,6 +307,38 @@ fn is_target_msvc() -> bool {
     env::var("CARGO_CFG_TARGET_ENV")
         .map(|v| v == "msvc")
         .unwrap_or(false)
+}
+
+
+
+struct LlvmTools {
+    nm: PathBuf,
+    objcopy: PathBuf,
+}
+
+struct SymbolRenameMaps {
+    objcopy_map: HashMap<String, String>,
+
+    bindgen_map: HashMap<String, String>,
+}
+
+#[derive(Debug)]
+struct SymbolLinkNameCallbacks {
+    rename_map: HashMap<String, String>,
+}
+
+impl bindgen::callbacks::ParseCallbacks for SymbolLinkNameCallbacks {
+    fn generated_link_name_override(
+        &self,
+        item_info: bindgen::callbacks::ItemInfo<'_>,
+    ) -> Option<String> {
+        self.rename_map.get(item_info.name).cloned()
+    }
+}
+
+struct RenameResult {
+    callbacks: SymbolLinkNameCallbacks,
+    map_file_path: PathBuf,
 }
 
 fn rename_defined_symbols(
